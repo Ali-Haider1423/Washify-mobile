@@ -294,6 +294,8 @@ class _SellerListTabState extends State<SellerListTab> {
     showDialog(
       context: context,
       builder: (_) => Dialog(
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         insetPadding: EdgeInsets.all(20),
         child: OrderModal(seller: seller),
@@ -377,10 +379,11 @@ class _OrderModalState extends State<OrderModal> {
           Text('Number of Suits', style: TextStyle(fontSize: 16)),
           SizedBox(height: 12),
           Container(
-            padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: BoxDecoration(
-              border: Border.all(color: Colors.grey[300]!),
-              borderRadius: BorderRadius.circular(12),
+              color: Colors.grey[50],
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: Colors.grey[200]!),
             ),
             child: Row(
               children: [
@@ -388,34 +391,38 @@ class _OrderModalState extends State<OrderModal> {
                 SizedBox(width: 16),
                 Text('$_quantity', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                 Spacer(),
-                // Custom Stepper
-                // Keep it simple as per screenshot inputs usually
-                // Actually screenshot shows an input box, let's just use icons for +/- here
+                Container(
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(12),
+                    boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 5)],
+                  ),
+                  child: Row(
+                    children: [
+                      IconButton(
+                        onPressed: () => setState(() { if(_quantity > 1) _quantity--; }), 
+                        icon: Icon(Icons.remove, size: 20, color: Colors.grey[700]),
+                        constraints: BoxConstraints(minWidth: 40, minHeight: 40),
+                      ),
+                      Container(width: 1, height: 20, color: Colors.grey[200]),
+                      IconButton(
+                        onPressed: () => setState(() => _quantity++), 
+                        icon: Icon(Icons.add, size: 20, color: Color(0xFF00B4DB)),
+                        constraints: BoxConstraints(minWidth: 40, minHeight: 40),
+                      ),
+                    ],
+                  ),
+                ),
               ],
             ),
           ),
-          // Simplified row for interaction
-             SizedBox(height: 8),
-             Row(
-               mainAxisAlignment: MainAxisAlignment.end,
-               children: [
-                 IconButton(
-                     onPressed: () => setState(() { if(_quantity>1) _quantity--; }), 
-                     icon: Icon(Icons.remove_circle_outline)
-                 ),
-                 IconButton(
-                     onPressed: () => setState(() => _quantity++), 
-                     icon: Icon(Icons.add_circle_outline)
-                 ),
-               ],
-             ),
 
 
           SizedBox(height: 24),
           Container(
             padding: EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.blue[50], // Very light blue
+              color: Color(0xFFF7F9FC), // Washify Background
               borderRadius: BorderRadius.circular(16),
             ),
             child: Row(
@@ -444,8 +451,9 @@ class _OrderModalState extends State<OrderModal> {
             onPressed: _submitting ? null : _placeOrder,
             style: ElevatedButton.styleFrom(
               padding: EdgeInsets.symmetric(vertical: 16),
-              backgroundColor: Color(0xFF00E5FF), // Cyan
+              backgroundColor: Color(0xFF00B4DB), // Matches other buttons
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              elevation: 0,
             ),
             child: _submitting ? CircularProgressIndicator(color: Colors.white) : Text('Confirm Order', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white)),
           )
