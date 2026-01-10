@@ -8,6 +8,7 @@ class GradientHeader extends StatelessWidget {
   final double height;
   final Widget? trailing;
   final VoidCallback? onBack;
+  final double? bottomPadding;
 
   const GradientHeader({
     Key? key,
@@ -17,6 +18,7 @@ class GradientHeader extends StatelessWidget {
     this.height = 280,
     this.trailing,
     this.onBack,
+    this.bottomPadding,
   }) : super(key: key);
 
   @override
@@ -33,7 +35,7 @@ class GradientHeader extends StatelessWidget {
       ),
       child: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(24.0),
+          padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 12.0), // Reduced vertical padding
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -85,7 +87,7 @@ class GradientHeader extends StatelessWidget {
                   height: 1.1,
                 ),
               ),
-              SizedBox(height: height > 200 ? 40 : 16), // Dynamic spacing
+              SizedBox(height: bottomPadding ?? (height > 200 ? 40 : 16)), // Dynamic or custom spacing
             ],
           ),
         ),

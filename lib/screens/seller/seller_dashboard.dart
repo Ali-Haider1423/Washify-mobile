@@ -75,7 +75,8 @@ class SellerOrdersTab extends StatelessWidget {
           GradientHeader(
             title: statusFilter == 'Pending' ? 'Dashboard' : statusFilter,
             subtitle: statusFilter == 'Pending' ? 'Welcome, ${user.displayName ?? "Partner"}' : 'Manage Orders',
-            height: 180,
+            height: 190, // Reduced from 230, close to original
+            bottomPadding: 60, // Pushes text up
             trailing: statusFilter == 'Pending' ? Container(
               decoration: BoxDecoration(
                 color: Colors.white.withOpacity(0.2),
@@ -145,7 +146,7 @@ class SellerOrdersTab extends StatelessWidget {
         .fold(0, (sum, o) => sum + o.amount);
 
     return Transform.translate(
-      offset: Offset(0, -30),
+      offset: Offset(0, -45), // Moved up further
       child: Padding(
          padding: const EdgeInsets.symmetric(horizontal: 24.0),
          child: Row(
@@ -162,26 +163,26 @@ class SellerOrdersTab extends StatelessWidget {
   Widget _buildStatCard(String title, String value, IconData icon, Color color) {
     return Expanded(
       child: Container(
-        padding: EdgeInsets.all(20),
+        padding: EdgeInsets.symmetric(horizontal: 12, vertical: 16), // Thinner padding
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(16), // Slightly smaller radius
           boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.08), blurRadius: 15, offset: Offset(0, 5))],
         ),
         child: Column(
           children: [
             Container(
-              padding: EdgeInsets.all(12),
+              padding: EdgeInsets.all(8), // Smaller icon background
               decoration: BoxDecoration(
                 color: color.withOpacity(0.1),
                 shape: BoxShape.circle,
               ),
-              child: Icon(icon, color: color, size: 24),
+              child: Icon(icon, color: color, size: 20), // Smaller icon
             ),
-            SizedBox(height: 12),
-            Text(value, style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: WashifyColors.textDark)),
-            SizedBox(height: 4),
-            Text(title, style: TextStyle(color: Colors.grey, fontSize: 12)),
+            SizedBox(height: 8),
+            Text(value, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: WashifyColors.textDark)), // Smaller font
+            SizedBox(height: 2),
+            Text(title, style: TextStyle(color: Colors.grey, fontSize: 11)), // Smaller title
           ],
         ),
       ),

@@ -1,4 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:firebase_database/firebase_database.dart';
 import '../models/user_model.dart';
 
@@ -63,8 +64,30 @@ class AuthService {
     await _auth.signInWithEmailAndPassword(email: email, password: password);
   }
 
+  // Google Sign In
+  Future<UserCredential?> signInWithGoogle() async {
+    // 1. Trigger Google Sign In flow
+    final GoogleSignIn googleSignIn = GoogleSignIn();
+    final GoogleSignInAccount? googleUser = await googleSignIn.signIn();
+
+    if (googleUser == null) return null; // Use cancelled
+
+    // 2. Obtain details
+    final GoogleSignInAuthentication googleAuth = await googleUser.authentication;
+
+    // 3. Create Credential
+    final AuthCredential credential = GoogleAuthProvider.credential(
+      accessToken: googleAuth.accessToken,
+      idToken: googleAuth.idToken,
+    );
+
+    // 4. Sign in
+    return await _auth.signInWithCredential(credential);
+  }
+
   // Sign Out
   Future<void> signOut() async {
+    await GoogleSignIn().signOut(); // Ensure Google also signs out
     await _auth.signOut();
   }
 }
