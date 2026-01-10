@@ -113,38 +113,25 @@ class _SellerListTabState extends State<SellerListTab> {
           Column(
             children: [
               GradientHeader(
-                title: 'Find Laundry\nServices Nearby',
-                subtitle: 'Welcome, ${authUser?.email?.split('@')[0] ?? "Student"}', // Simplified name retrieval
-                height: 280,
-                trailing: Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.2),
-                    shape: BoxShape.circle,
-                  ),
-                  child: IconButton(
-                    icon: Icon(Icons.logout, color: Colors.white),
-                    onPressed: () async {
-                      await context.read<AuthService>().signOut();
-                      Navigator.of(context).pushAndRemoveUntil(
-                        MaterialPageRoute(builder: (context) => LoginScreen()),
-                        (Route<dynamic> route) => false,
-                      );
-                    },
-                  ),
-                ),
+                title: 'Find Laundry', // Shortened
+                subtitle: 'Welcome, ${authUser?.email?.split('@')[0] ?? "Student"}',
+                height: 190,
+                bottomPadding: 75, // Pushed up to clear 125px search bar
+                titleFontSize: 26, // Smaller font
+                // Trailing removed
               ),
               Expanded(child: Container()), 
             ],
           ),
           
           Positioned(
-            top: 240, // Overlap the header
+            top: 125, // 35% Overlap
             left: 20,
             right: 20,
             child: Container(
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(10), // Radius 10px
                 boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 10, offset: Offset(0, 5))],
               ),
               child: TextField(
@@ -162,7 +149,7 @@ class _SellerListTabState extends State<SellerListTab> {
           ),
           
           Positioned(
-            top: 310, 
+            top: 200, // Starts below search bar
             left: 0, 
             right: 0, 
             bottom: 0,
@@ -191,7 +178,34 @@ class _SellerListTabState extends State<SellerListTab> {
                 ),
               ],
             ),
-          )
+          ),
+
+          // Action Layer (Logout Button)
+          Positioned(
+            top: 0,
+            right: 0,
+            child: SafeArea(
+               child: Padding(
+                 padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 12.0),
+                 child: Container(
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.2),
+                    shape: BoxShape.circle,
+                  ),
+                  child: IconButton(
+                    icon: Icon(Icons.logout, color: Colors.white),
+                    onPressed: () async {
+                      await context.read<AuthService>().signOut();
+                      Navigator.of(context).pushAndRemoveUntil(
+                        MaterialPageRoute(builder: (context) => LoginScreen()),
+                        (Route<dynamic> route) => false,
+                      );
+                    },
+                  ),
+                ),
+               ),
+            ),
+          ),
         ],
       ),
     );

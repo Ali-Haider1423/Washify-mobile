@@ -9,6 +9,7 @@ class GradientHeader extends StatelessWidget {
   final Widget? trailing;
   final VoidCallback? onBack;
   final double? bottomPadding;
+  final double? titleFontSize;
 
   const GradientHeader({
     Key? key,
@@ -19,6 +20,7 @@ class GradientHeader extends StatelessWidget {
     this.trailing,
     this.onBack,
     this.bottomPadding,
+    this.titleFontSize,
   }) : super(key: key);
 
   @override
@@ -82,7 +84,7 @@ class GradientHeader extends StatelessWidget {
                 title,
                 style: TextStyle(
                   color: Colors.white,
-                  fontSize: 32,
+                  fontSize: titleFontSize ?? 32,
                   fontWeight: FontWeight.bold,
                   height: 1.1,
                 ),

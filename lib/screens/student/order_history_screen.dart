@@ -15,99 +15,108 @@ class OrderHistoryScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: WashifyColors.background,
-      body: Column(
+      body: Stack(
         children: [
-          GradientHeader(
-            title: 'Your Orders',
-            subtitle: 'Track your laundry',
-            height: 180,
-          ),
-          Expanded(
-            child: StreamBuilder<List<OrderModel>>(
-              stream: context.read<DatabaseService>().getOrdersStream(user.uid, 'student'),
-              builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.waiting) return Center(child: CircularProgressIndicator());
-                
-                final orders = snapshot.data ?? [];
-                if (orders.isEmpty) return Center(child: Text('No orders yet.'));
-
-                return ListView.builder(
-                  padding: EdgeInsets.all(20),
-                  itemCount: orders.length,
-                  itemBuilder: (context, index) {
-                    final order = orders[index];
-                    return Container(
-                      margin: EdgeInsets.only(bottom: 16),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(24),
-                        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 15, offset: Offset(0, 5))],
-                      ),
-                      padding: EdgeInsets.all(20),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text('Order ${order.id.split('-').last}', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-                              Container(
-                                padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                                decoration: BoxDecoration(
-                                  color: _getStatusBgColor(order.status),
-                                  borderRadius: BorderRadius.circular(20),
-                                ),
-                                child: Text(
-                                  order.status,
-                                  style: TextStyle(
-                                    color: _getStatusTextColor(order.status),
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 12,
-                                  ),
-                                ),
-                              )
-                            ],
-                          ),
-                          SizedBox(height: 16),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text('Ordered On', style: TextStyle(color: Colors.grey, fontSize: 12)),
-                                  SizedBox(height: 4),
-                                  Text(order.date.substring(0, 10), style: TextStyle(fontWeight: FontWeight.bold)),
-                                ],
-                              ),
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.end,
-                                children: [
-                                  Text('Service Provider', style: TextStyle(color: Colors.grey, fontSize: 12)),
-                                  SizedBox(height: 4),
-                                  Text(order.sellerName, style: TextStyle(fontWeight: FontWeight.bold)),
-                                ],
-                              )
-                            ],
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 16.0),
-                            child: Divider(),
-                          ),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text('Total Amount', style: TextStyle(fontSize: 16, color: Colors.grey)),
-                              Text('\$${order.amount.toStringAsFixed(2)}', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF00B4DB))),
-                            ],
-                          )
-                        ],
-                      ),
-                    );
-                  },
-                );
-              },
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: GradientHeader(
+              title: 'Your Orders',
+              subtitle: 'Track your laundry',
+              height: 190,
+              bottomPadding: 50,
             ),
+          ),
+          StreamBuilder<List<OrderModel>>(
+            stream: context.read<DatabaseService>().getOrdersStream(user.uid, 'student'),
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) return Center(child: CircularProgressIndicator());
+              
+              final orders = snapshot.data ?? [];
+              if (orders.isEmpty) {
+                 return Positioned.fill(
+                   top: 150,
+                   child: Center(child: Text('No orders yet.')),
+                 );
+              }
+
+              return ListView.builder(
+                padding: EdgeInsets.fromLTRB(20, 125, 20, 20), // 35% Overlap
+                itemCount: orders.length,
+                itemBuilder: (context, index) {
+                  final order = orders[index];
+                  return Container(
+                    margin: EdgeInsets.only(bottom: 16),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(24),
+                      boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 15, offset: Offset(0, 5))],
+                    ),
+                    padding: EdgeInsets.all(20),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text('Order ${order.id.split('-').last}', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                            Container(
+                              padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                              decoration: BoxDecoration(
+                                color: _getStatusBgColor(order.status),
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              child: Text(
+                                order.status,
+                                style: TextStyle(
+                                  color: _getStatusTextColor(order.status),
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            )
+                          ],
+                        ),
+                        SizedBox(height: 16),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text('Ordered On', style: TextStyle(color: Colors.grey, fontSize: 12)),
+                                SizedBox(height: 4),
+                                Text(order.date.substring(0, 10), style: TextStyle(fontWeight: FontWeight.bold)),
+                              ],
+                            ),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                Text('Service Provider', style: TextStyle(color: Colors.grey, fontSize: 12)),
+                                SizedBox(height: 4),
+                                Text(order.sellerName, style: TextStyle(fontWeight: FontWeight.bold)),
+                              ],
+                            )
+                          ],
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 16.0),
+                          child: Divider(),
+                        ),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text('Total Amount', style: TextStyle(fontSize: 16, color: Colors.grey)),
+                            Text('\$${order.amount.toStringAsFixed(2)}', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF00B4DB))),
+                          ],
+                        )
+                      ],
+                    ),
+                  );
+                },
+              );
+            },
           ),
         ],
       ),

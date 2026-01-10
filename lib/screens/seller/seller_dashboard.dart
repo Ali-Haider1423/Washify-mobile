@@ -70,70 +70,83 @@ class SellerOrdersTab extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: WashifyColors.background,
-      body: Column(
+      body: Stack(
         children: [
-          GradientHeader(
-            title: statusFilter == 'Pending' ? 'Dashboard' : statusFilter,
-            subtitle: statusFilter == 'Pending' ? 'Welcome, ${user.displayName ?? "Partner"}' : 'Manage Orders',
-            height: 190, // Reduced from 230, close to original
-            bottomPadding: 60, // Pushes text up
-            trailing: statusFilter == 'Pending' ? Container(
-              decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.2),
-                shape: BoxShape.circle,
-              ),
-              child: IconButton(
-                icon: Icon(Icons.logout, color: Colors.white),
-                onPressed: () async {
-                  await context.read<AuthService>().signOut();
-                  Navigator.of(context).pushAndRemoveUntil(
-                    MaterialPageRoute(builder: (context) => LoginScreen()),
-                    (Route<dynamic> route) => false,
-                  );
-                },
-              ),
-            ) : null,
-          ),
-          
-          Expanded(
-            child: StreamBuilder<List<OrderModel>>(
-              stream: context.read<DatabaseService>().getOrdersStream(user.uid, 'seller'),
-              builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.waiting) {
-                  return Center(child: CircularProgressIndicator());
-                }
-                
-                final allOrders = snapshot.data ?? [];
-                
-                // Calculate Stats (Always visible or only on Pending? Let's keep them on Pending only for cleaner UI on other tabs, or header stats)
-                // To keep it simple and consistent with "Dashboard" feel, let's show separate stats for "Active" and "Earnings" only on Pending tab 
-                // effectively making "Pending" the "Home" tab.
-                
-                final filteredOrders = allOrders.where((o) => o.status == statusFilter).toList();
-
-                return Column(
-                  children: [
-                    if (statusFilter == 'Pending') ...[
-                      _buildStatsSection(allOrders),
-                      SizedBox(height: 16),
-                    ],
-                    
-                    Expanded(
-                       child: filteredOrders.isEmpty 
-                           ? Center(child: Text('No $statusFilter orders', style: TextStyle(color: Colors.grey)))
-                           : ListView.builder(
-                               padding: EdgeInsets.symmetric(horizontal: 24, vertical: 8),
-                               itemCount: filteredOrders.length,
-                               itemBuilder: (context, index) {
-                                 return _buildOrderCard(context, filteredOrders[index]);
-                               },
-                             ),
-                    ),
-                  ],
-                );
-              },
+          // Mixed Header Layer
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: GradientHeader(
+              title: statusFilter == 'Pending' ? 'Dashboard' : statusFilter,
+              subtitle: statusFilter == 'Pending' ? 'Welcome, ${user.displayName ?? "Partner"}' : 'Manage Orders',
+              height: 190,
+              bottomPadding: 50, // Reduced to fix overflow
+              // Trailing removed from here to avoid being blocked by ListView
             ),
           ),
+          
+          // Content Layer
+          StreamBuilder<List<OrderModel>>(
+            stream: context.read<DatabaseService>().getOrdersStream(user.uid, 'seller'),
+            builder: (context, snapshot) {
+              // ... stream builder existing code ...
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return Center(child: CircularProgressIndicator());
+              }
+              
+              final allOrders = snapshot.data ?? [];
+              final filteredOrders = allOrders.where((o) => o.status == statusFilter).toList();
+              final showStats = statusFilter == 'Pending';
+
+              if (filteredOrders.isEmpty && !showStats) {
+                 return Positioned.fill(
+                   top: 150,
+                   child: Center(child: Text('No $statusFilter orders', style: TextStyle(color: Colors.grey))),
+                 );
+              }
+
+              return ListView.builder(
+                padding: EdgeInsets.fromLTRB(24, 125, 24, 24), // Approx 35% overlap
+                itemCount: filteredOrders.length + (showStats ? 1 : 0),
+                itemBuilder: (context, index) {
+                  if (showStats) {
+                    if (index == 0) return _buildStatsSection(allOrders);
+                    return _buildOrderCard(context, filteredOrders[index - 1]);
+                  }
+                  return _buildOrderCard(context, filteredOrders[index]);
+                },
+              );
+            },
+          ),
+
+          // Action Layer (Logout Button) - On top of ListView
+          if (statusFilter == 'Pending')
+            Positioned(
+              top: 0,
+              right: 0,
+              child: SafeArea(
+                 child: Padding(
+                   padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 12.0), // Matches Header padding
+                   child: Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.2),
+                      shape: BoxShape.circle,
+                    ),
+                    child: IconButton(
+                      icon: Icon(Icons.logout, color: Colors.white),
+                      onPressed: () async {
+                        await context.read<AuthService>().signOut();
+                        Navigator.of(context).pushAndRemoveUntil(
+                          MaterialPageRoute(builder: (context) => LoginScreen()),
+                          (Route<dynamic> route) => false,
+                        );
+                      },
+                    ),
+                  ),
+                 ),
+              ),
+            ),
         ],
       ),
     );
@@ -145,18 +158,15 @@ class SellerOrdersTab extends StatelessWidget {
         .where((o) => o.status == 'Completed')
         .fold(0, (sum, o) => sum + o.amount);
 
-    return Transform.translate(
-      offset: Offset(0, -45), // Moved up further
-      child: Padding(
-         padding: const EdgeInsets.symmetric(horizontal: 24.0),
-         child: Row(
-           children: [
-             _buildStatCard('Active Jobs', '$activeJobs', Icons.local_laundry_service, Color(0xFF00B4DB)),
-             SizedBox(width: 16),
-             _buildStatCard('Total Earnings', '\$${earnings.toStringAsFixed(2)}', Icons.attach_money, Color(0xFF2979FF)),
-           ],
-         ),
-      ),
+    return Padding(
+       padding: const EdgeInsets.only(bottom: 16.0),
+       child: Row(
+         children: [
+           _buildStatCard('Active Jobs', '$activeJobs', Icons.local_laundry_service, Color(0xFF00B4DB)),
+           SizedBox(width: 16),
+           _buildStatCard('Total Earnings', '\$${earnings.toStringAsFixed(2)}', Icons.attach_money, Color(0xFF2979FF)),
+         ],
+       ),
     );
   }
 
