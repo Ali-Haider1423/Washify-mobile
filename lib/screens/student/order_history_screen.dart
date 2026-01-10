@@ -1,0 +1,134 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import '../../models/order_model.dart';
+import '../../services/database_service.dart';
+import '../../widgets/gradient_header.dart';
+import '../../theme.dart';
+
+class OrderHistoryScreen extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final user = context.watch<User?>();
+    
+    if (user == null) return Center(child: Text('Please login'));
+
+    return Scaffold(
+      backgroundColor: WashifyColors.background,
+      body: Column(
+        children: [
+          GradientHeader(
+            title: 'Your Orders',
+            subtitle: 'Track your laundry',
+            height: 180,
+          ),
+          Expanded(
+            child: StreamBuilder<List<OrderModel>>(
+              stream: context.read<DatabaseService>().getOrdersStream(user.uid, 'student'),
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) return Center(child: CircularProgressIndicator());
+                
+                final orders = snapshot.data ?? [];
+                if (orders.isEmpty) return Center(child: Text('No orders yet.'));
+
+                return ListView.builder(
+                  padding: EdgeInsets.all(20),
+                  itemCount: orders.length,
+                  itemBuilder: (context, index) {
+                    final order = orders[index];
+                    return Container(
+                      margin: EdgeInsets.only(bottom: 16),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(24),
+                        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 15, offset: Offset(0, 5))],
+                      ),
+                      padding: EdgeInsets.all(20),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text('Order ${order.id.split('-').last}', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                              Container(
+                                padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                                decoration: BoxDecoration(
+                                  color: _getStatusBgColor(order.status),
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                                child: Text(
+                                  order.status,
+                                  style: TextStyle(
+                                    color: _getStatusTextColor(order.status),
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 12,
+                                  ),
+                                ),
+                              )
+                            ],
+                          ),
+                          SizedBox(height: 16),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text('Ordered On', style: TextStyle(color: Colors.grey, fontSize: 12)),
+                                  SizedBox(height: 4),
+                                  Text(order.date.substring(0, 10), style: TextStyle(fontWeight: FontWeight.bold)),
+                                ],
+                              ),
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                children: [
+                                  Text('Service Provider', style: TextStyle(color: Colors.grey, fontSize: 12)),
+                                  SizedBox(height: 4),
+                                  Text(order.sellerName, style: TextStyle(fontWeight: FontWeight.bold)),
+                                ],
+                              )
+                            ],
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 16.0),
+                            child: Divider(),
+                          ),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text('Total Amount', style: TextStyle(fontSize: 16, color: Colors.grey)),
+                              Text('\$${order.amount.toStringAsFixed(2)}', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF00B4DB))),
+                            ],
+                          )
+                        ],
+                      ),
+                    );
+                  },
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Color _getStatusBgColor(String status) {
+    switch (status) {
+      case 'Pending': return Color(0xFFFFF4E5); // Orange Light
+      case 'In Progress': return Color(0xFFE3F2FD); // Blue Light
+      case 'Completed': return Color(0xFFE8F5E9); // Green Light
+      default: return Colors.grey[100]!;
+    }
+  }
+
+  Color _getStatusTextColor(String status) {
+    switch (status) {
+      case 'Pending': return Colors.orange[800]!;
+      case 'In Progress': return Colors.blue[800]!;
+      case 'Completed': return Colors.green[800]!;
+      default: return Colors.grey[800]!;
+    }
+  }
+}

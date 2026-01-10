@@ -1,0 +1,139 @@
+import 'package:firebase_database/firebase_database.dart';
+import 'package:uuid/uuid.dart';
+import '../models/user_model.dart';
+import '../models/order_model.dart';
+import '../models/chat_model.dart';
+
+class DatabaseService {
+  final DatabaseReference _db = FirebaseDatabase.instance.ref();
+  final Uuid _uuid = Uuid();
+
+  // --- Users ---
+  Future<List<UserModel>> getSellers() async {
+    // Note: In a real app with many users, we should use a query. 
+    // RTDB filtering can be complex, for prototype fetching all users and filtering is acceptable if dataset is small.
+    // Or simpler: Maintain a separate 'sellers' node. 
+    // Constructing query: 'orderByChild("role").equalTo("seller")' requires indexing.
+    // We'll trust the user to add index rules or just fetch all for now suitable for prototype.
+    
+    DataSnapshot snapshot = await _db.child('users').get();
+    List<UserModel> sellers = [];
+    if (snapshot.exists) {
+      Map<dynamic, dynamic> values = snapshot.value as Map;
+      values.forEach((key, value) {
+        UserModel user = UserModel.fromMap(value);
+        if (user.role == 'seller') {
+          sellers.add(user);
+        }
+      });
+    }
+    return sellers;
+  }
+
+  // --- Orders ---
+  Future<OrderModel> placeOrder(OrderModel order) async {
+    // Save order
+    await _db.child('orders/${order.id}').set(order.toMap());
+    
+    // Auto initiate chat
+    String chatId = 'chat_${_uuid.v4()}';
+    ChatModel chat = ChatModel(
+      id: chatId,
+      orderId: order.id,
+      participants: [order.studentId, order.sellerId],
+      participantNames: {
+         order.studentId: order.studentName,
+         order.sellerId: order.sellerName
+      },
+      lastUpdated: DateTime.now().toIso8601String(),
+    );
+    await _db.child('chats/$chatId').set(chat.toMap());
+    
+    // Send welcome message
+    String msgId = _uuid.v4();
+    MessageModel welcomeMsg = MessageModel(
+      id: msgId,
+      senderId: order.sellerId,
+      text: 'Hello ${order.studentName}! I received your order. I will process it soon.',
+      timestamp: DateTime.now().toIso8601String(),
+    );
+    await _db.child('chats/$chatId/messages/$msgId').set(welcomeMsg.toMap());
+    
+    return order;
+  }
+
+  Stream<List<OrderModel>> getOrdersStream(String userId, String role) {
+    return _db.child('orders').onValue.map((event) {
+      List<OrderModel> orders = [];
+      if (event.snapshot.exists) {
+        Map<dynamic, dynamic> values = event.snapshot.value as Map;
+        values.forEach((key, value) {
+          OrderModel order = OrderModel.fromMap(value);
+          if (role == 'student' && order.studentId == userId) {
+            orders.add(order);
+          } else if (role == 'seller' && order.sellerId == userId) {
+            orders.add(order);
+          }
+        });
+      }
+      // Sort by date desc
+      orders.sort((a, b) => b.date.compareTo(a.date));
+      return orders;
+    });
+  }
+
+  Future<void> updateOrderStatus(String orderId, String newStatus) async {
+    await _db.child('orders/$orderId').update({'status': newStatus});
+  }
+
+  // --- Chats ---
+  Stream<List<ChatModel>> getChatsStream(String userId) {
+    return _db.child('chats').onValue.map((event) {
+      List<ChatModel> chats = [];
+      if (event.snapshot.exists) {
+        Map<dynamic, dynamic> values = event.snapshot.value as Map;
+        values.forEach((key, value) {
+          try {
+            ChatModel chat = ChatModel.fromMap(value);
+            if (chat.participants.contains(userId)) {
+              chats.add(chat);
+            }
+          } catch (e) {
+            print("Error parsing chat: $e");
+          }
+        });
+      }
+      chats.sort((a, b) => b.lastUpdated.compareTo(a.lastUpdated));
+      return chats;
+    });
+  }
+
+  Stream<List<MessageModel>> getMessagesStream(String chatId) {
+    return _db.child('chats/$chatId/messages').onValue.map((event) {
+      List<MessageModel> messages = [];
+      if (event.snapshot.exists) {
+        Map<dynamic, dynamic> values = event.snapshot.value as Map;
+         values.forEach((key, value) {
+           messages.add(MessageModel.fromMap(value));
+         });
+      }
+      messages.sort((a, b) => a.timestamp.compareTo(b.timestamp));
+      return messages;
+    });
+  }
+
+  Future<void> sendMessage(String chatId, String senderId, String text) async {
+    String msgId = _uuid.v4();
+    String timestamp = DateTime.now().toIso8601String();
+    
+    MessageModel msg = MessageModel(
+      id: msgId,
+      senderId: senderId,
+      text: text,
+      timestamp: timestamp,
+    );
+    
+    await _db.child('chats/$chatId/messages/$msgId').set(msg.toMap());
+    await _db.child('chats/$chatId').update({'lastUpdated': timestamp});
+  }
+}

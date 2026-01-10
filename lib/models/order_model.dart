@@ -1,0 +1,73 @@
+class OrderModel {
+  final String id;
+  final String studentId;
+  final String studentName;
+  final String sellerId;
+  final String sellerName;
+  final String status; // Pending, In Progress, Completed
+  final List<OrderItem> items;
+  final double amount;
+  final String date;
+
+  OrderModel({
+    required this.id,
+    required this.studentId,
+    required this.studentName,
+    required this.sellerId,
+    required this.sellerName,
+    required this.status,
+    required this.items,
+    required this.amount,
+    required this.date,
+  });
+
+  Map<String, dynamic> toMap() {
+    return {
+      'id': id,
+      'studentId': studentId,
+      'studentName': studentName,
+      'sellerId': sellerId,
+      'sellerName': sellerName,
+      'status': status,
+      'items': items.map((x) => x.toMap()).toList(),
+      'amount': amount,
+      'date': date,
+    };
+  }
+
+  factory OrderModel.fromMap(Map<dynamic, dynamic> map) {
+    return OrderModel(
+      id: map['id'] ?? '',
+      studentId: map['studentId'] ?? '',
+      studentName: map['studentName'] ?? '',
+      sellerId: map['sellerId'] ?? '',
+      sellerName: map['sellerName'] ?? '',
+      status: map['status'] ?? 'Pending',
+      items: List<OrderItem>.from(
+          (map['items'] as List<dynamic>).map((x) => OrderItem.fromMap(x))),
+      amount: (map['amount'] as num).toDouble(),
+      date: map['date'] ?? '',
+    );
+  }
+}
+
+class OrderItem {
+  final String name;
+  final int quantity;
+
+  OrderItem({required this.name, required this.quantity});
+
+  Map<String, dynamic> toMap() {
+    return {
+      'name': name,
+      'quantity': quantity,
+    };
+  }
+
+  factory OrderItem.fromMap(Map<dynamic, dynamic> map) {
+    return OrderItem(
+      name: map['name'] ?? '',
+      quantity: (map['quantity'] as num).toInt(),
+    );
+  }
+}

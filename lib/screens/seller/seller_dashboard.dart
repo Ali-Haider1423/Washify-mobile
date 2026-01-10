@@ -1,0 +1,235 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import '../../services/auth_service.dart';
+import '../../services/database_service.dart';
+import '../../models/order_model.dart';
+import '../chat/chat_list_screen.dart';
+import '../../widgets/gradient_header.dart';
+import '../../theme.dart';
+
+class SellerDashboardScreen extends StatefulWidget {
+  @override
+  _SellerDashboardScreenState createState() => _SellerDashboardScreenState();
+}
+
+class _SellerDashboardScreenState extends State<SellerDashboardScreen> {
+  int _currentIndex = 0;
+  
+  // Pages for each tab
+  final List<Widget> _pages = [
+    SellerOrdersTab(statusFilter: 'Pending'),
+    SellerOrdersTab(statusFilter: 'In Progress'),
+    SellerOrdersTab(statusFilter: 'Completed'),
+    ChatListScreen(),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: _pages[_currentIndex],
+      bottomNavigationBar: Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 20, offset: Offset(0, -5))],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          child: BottomNavigationBar(
+            currentIndex: _currentIndex,
+            onTap: (index) => setState(() => _currentIndex = index),
+            backgroundColor: Colors.white,
+            selectedItemColor: Color(0xFF00B4DB),
+            unselectedItemColor: Colors.grey[400],
+            showUnselectedLabels: true,
+            type: BottomNavigationBarType.fixed,
+            items: [
+              BottomNavigationBarItem(icon: Icon(Icons.home_rounded), label: 'Pending'),
+              BottomNavigationBarItem(icon: Icon(Icons.access_time_rounded), label: 'In Progress'),
+              BottomNavigationBarItem(icon: Icon(Icons.check_circle_outline_rounded), label: 'Completed'),
+              BottomNavigationBarItem(icon: Icon(Icons.chat_bubble_rounded), label: 'Chats'),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class SellerOrdersTab extends StatelessWidget {
+  final String statusFilter;
+  
+  const SellerOrdersTab({required this.statusFilter});
+
+  @override
+  Widget build(BuildContext context) {
+    final user = context.watch<User?>();
+    if (user == null) return Center(child: CircularProgressIndicator());
+
+    return Scaffold(
+      backgroundColor: WashifyColors.background,
+      body: Column(
+        children: [
+          GradientHeader(
+            title: statusFilter == 'Pending' ? 'Dashboard' : statusFilter,
+            subtitle: statusFilter == 'Pending' ? 'Welcome, ${user.displayName ?? "Partner"}' : 'Manage Orders',
+            height: 180,
+            trailing: statusFilter == 'Pending' ? Container(
+              decoration: BoxDecoration(
+                color: Colors.white.withOpacity(0.2),
+                shape: BoxShape.circle,
+              ),
+              child: IconButton(
+                icon: Icon(Icons.logout, color: Colors.white),
+                onPressed: () => context.read<AuthService>().signOut(),
+              ),
+            ) : null,
+          ),
+          
+          Expanded(
+            child: StreamBuilder<List<OrderModel>>(
+              stream: context.read<DatabaseService>().getOrdersStream(user.uid, 'seller'),
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return Center(child: CircularProgressIndicator());
+                }
+                
+                final allOrders = snapshot.data ?? [];
+                
+                // Calculate Stats (Always visible or only on Pending? Let's keep them on Pending only for cleaner UI on other tabs, or header stats)
+                // To keep it simple and consistent with "Dashboard" feel, let's show separate stats for "Active" and "Earnings" only on Pending tab 
+                // effectively making "Pending" the "Home" tab.
+                
+                final filteredOrders = allOrders.where((o) => o.status == statusFilter).toList();
+
+                return Column(
+                  children: [
+                    if (statusFilter == 'Pending') ...[
+                      _buildStatsSection(allOrders),
+                      SizedBox(height: 16),
+                    ],
+                    
+                    Expanded(
+                       child: filteredOrders.isEmpty 
+                           ? Center(child: Text('No $statusFilter orders', style: TextStyle(color: Colors.grey)))
+                           : ListView.builder(
+                               padding: EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+                               itemCount: filteredOrders.length,
+                               itemBuilder: (context, index) {
+                                 return _buildOrderCard(context, filteredOrders[index]);
+                               },
+                             ),
+                    ),
+                  ],
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStatsSection(List<OrderModel> orders) {
+    int activeJobs = orders.where((o) => o.status == 'In Progress').length;
+    double earnings = orders
+        .where((o) => o.status == 'Completed')
+        .fold(0, (sum, o) => sum + o.amount);
+
+    return Transform.translate(
+      offset: Offset(0, -30),
+      child: Padding(
+         padding: const EdgeInsets.symmetric(horizontal: 24.0),
+         child: Row(
+           children: [
+             _buildStatCard('Active Jobs', '$activeJobs', Icons.local_laundry_service, Color(0xFF00B4DB)),
+             SizedBox(width: 16),
+             _buildStatCard('Total Earnings', '\$${earnings.toStringAsFixed(2)}', Icons.attach_money, Color(0xFF2979FF)),
+           ],
+         ),
+      ),
+    );
+  }
+
+  Widget _buildStatCard(String title, String value, IconData icon, Color color) {
+    return Expanded(
+      child: Container(
+        padding: EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(24),
+          boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.08), blurRadius: 15, offset: Offset(0, 5))],
+        ),
+        child: Column(
+          children: [
+            Container(
+              padding: EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: color.withOpacity(0.1),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(icon, color: color, size: 24),
+            ),
+            SizedBox(height: 12),
+            Text(value, style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: WashifyColors.textDark)),
+            SizedBox(height: 4),
+            Text(title, style: TextStyle(color: Colors.grey, fontSize: 12)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildOrderCard(BuildContext context, OrderModel order) {
+    return Container(
+      margin: EdgeInsets.only(bottom: 16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.03), blurRadius: 10, offset: Offset(0, 4))],
+      ),
+      padding: EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(order.studentName, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+              Text('\$${order.amount.toStringAsFixed(2)}', style: TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF00B4DB))),
+            ],
+          ),
+          SizedBox(height: 8),
+          Row(
+            children: [
+              Icon(Icons.checkroom, size: 16, color: Colors.grey),
+              SizedBox(width: 8),
+              Text('${order.items[0].quantity} Suits', style: TextStyle(color: Colors.grey[700])),
+            ],
+          ),
+          if (order.status != 'Completed') ...[
+            SizedBox(height: 16),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: () {
+                  String newStatus = order.status == 'Pending' ? 'In Progress' : 'Completed';
+                  context.read<DatabaseService>().updateOrderStatus(order.id, newStatus);
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: order.status == 'Pending' ? Colors.orange : Color(0xFF00C853),
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  padding: EdgeInsets.symmetric(vertical: 12),
+                  elevation: 0,
+                ),
+                child: Text(order.status == 'Pending' ? 'Accept Order' : 'Mark as Completed'),
+              ),
+            )
+          ]
+        ],
+      ),
+    );
+  }
+}

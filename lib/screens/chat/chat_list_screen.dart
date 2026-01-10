@@ -1,0 +1,97 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import '../../models/chat_model.dart';
+import '../../services/database_service.dart';
+import 'chat_screen.dart';
+import '../../widgets/gradient_header.dart';
+import '../../theme.dart';
+
+class ChatListScreen extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final user = context.watch<User?>();
+    if (user == null) return Center(child: Text('Login to chat'));
+
+    return Scaffold(
+      backgroundColor: WashifyColors.background,
+      body: Column(
+        children: [
+          GradientHeader(
+            title: 'Your Chats',
+            subtitle: 'Messages',
+            height: 180,
+          ),
+          Expanded(
+            child: StreamBuilder<List<ChatModel>>(
+              stream: context.read<DatabaseService>().getChatsStream(user.uid),
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) return Center(child: CircularProgressIndicator());
+                
+                final chats = snapshot.data ?? [];
+                if (chats.isEmpty) return Center(child: Text('No active chats'));
+
+                return ListView.builder(
+                  padding: EdgeInsets.all(20),
+                  itemCount: chats.length,
+                  itemBuilder: (context, index) {
+                    final chat = chats[index];
+                    String otherId = chat.participants.firstWhere((p) => p != user.uid, orElse: () => '');
+                    String otherName = chat.participantNames[otherId] ?? 'Unknown';
+
+                    return Container(
+                      margin: EdgeInsets.only(bottom: 12),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(16),
+                        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 10, offset: Offset(0, 5))],
+                      ),
+                      child: ListTile(
+                        contentPadding: EdgeInsets.all(16),
+                        leading: CircleAvatar(
+                          radius: 28,
+                          backgroundColor: Colors.grey[200],
+                          child: Icon(Icons.person, color: Colors.grey),
+                        ),
+                        title: Text(otherName, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                        subtitle: Row(
+                          children: [
+                            Container(
+                              padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                              decoration: BoxDecoration(color: Colors.grey[100], borderRadius: BorderRadius.circular(4)),
+                              child: Text(chat.orderId.split('-').last, style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold)),
+                            ),
+                            SizedBox(width: 8),
+                            Expanded(child: Text('Tap to view messages', maxLines: 1, overflow: TextOverflow.ellipsis)),
+                          ],
+                        ),
+                        trailing: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(chat.lastUpdated.substring(11, 16), style: TextStyle(color: Colors.grey, fontSize: 12)), // Time only
+                          ],
+                        ),
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => ChatScreen(
+                                chat: chat,
+                                currentUserId: user.uid,
+                                otherUserName: otherName,
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    );
+                  },
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

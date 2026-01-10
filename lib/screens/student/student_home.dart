@@ -1,0 +1,449 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import '../../services/auth_service.dart';
+import '../../services/database_service.dart';
+import '../../models/user_model.dart';
+import '../../models/order_model.dart';
+import '../chat/chat_list_screen.dart';
+import 'order_history_screen.dart';
+import '../../widgets/gradient_header.dart';
+import '../../theme.dart';
+
+class StudentHomeScreen extends StatefulWidget {
+  @override
+  _StudentHomeScreenState createState() => _StudentHomeScreenState();
+}
+
+class _StudentHomeScreenState extends State<StudentHomeScreen> {
+  int _currentIndex = 0;
+  
+  final List<Widget> _pages = [
+    SellerListTab(),
+    OrderHistoryScreen(),
+    ChatListScreen(),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: _pages[_currentIndex],
+      bottomNavigationBar: Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 20, offset: Offset(0, -5))],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          child: BottomNavigationBar(
+            currentIndex: _currentIndex,
+            onTap: (index) => setState(() => _currentIndex = index),
+            backgroundColor: Colors.white,
+            selectedItemColor: Color(0xFF00B4DB),
+            unselectedItemColor: Colors.grey[400],
+            showUnselectedLabels: true,
+            type: BottomNavigationBarType.fixed,
+            items: [
+              BottomNavigationBarItem(icon: Icon(Icons.home_rounded), label: 'Home'),
+              BottomNavigationBarItem(icon: Icon(Icons.inventory_2_rounded), label: 'Orders'),
+              BottomNavigationBarItem(icon: Icon(Icons.chat_bubble_rounded), label: 'Chats'),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class SellerListTab extends StatefulWidget {
+  @override
+  _SellerListTabState createState() => _SellerListTabState();
+}
+
+class _SellerListTabState extends State<SellerListTab> {
+  List<UserModel> _sellers = [];
+  List<UserModel> _filteredSellers = [];
+  TextEditingController _searchController = TextEditingController();
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadSellers();
+    _searchController.addListener(_onSearchChanged);
+  }
+
+  void _onSearchChanged() {
+    String query = _searchController.text.toLowerCase();
+    setState(() {
+      _filteredSellers = _sellers.where((s) {
+        return s.name.toLowerCase().contains(query) || (s.area?.toLowerCase().contains(query) ?? false);
+      }).toList();
+    });
+  }
+
+  Future<void> _loadSellers() async {
+    try {
+      final sellers = await context.read<DatabaseService>().getSellers();
+      if (mounted) {
+        setState(() {
+          _sellers = sellers;
+          _filteredSellers = sellers;
+          _loading = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // Access user for welcome name
+    final user = context.read<AuthService>().getCurrentUser(); 
+    // This is async, simplified for UI proof:
+    final authUser = context.read<User?>();
+
+    return Scaffold(
+      backgroundColor: WashifyColors.background,
+      body: Stack(
+        children: [
+          Column(
+            children: [
+              GradientHeader(
+                title: 'Find Laundry\nServices Nearby',
+                subtitle: 'Welcome, ${authUser?.email?.split('@')[0] ?? "Student"}', // Simplified name retrieval
+                height: 280,
+                trailing: Container(
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.2),
+                    shape: BoxShape.circle,
+                  ),
+                  child: IconButton(
+                    icon: Icon(Icons.logout, color: Colors.white),
+                    onPressed: () => context.read<AuthService>().signOut(),
+                  ),
+                ),
+              ),
+              Expanded(child: Container()), 
+            ],
+          ),
+          
+          Positioned(
+            top: 240, // Overlap the header
+            left: 20,
+            right: 20,
+            child: Container(
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16),
+                boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 10, offset: Offset(0, 5))],
+              ),
+              child: TextField(
+                controller: _searchController,
+                decoration: InputDecoration(
+                  hintText: 'Search areas, sellers...',
+                  prefixIcon: Icon(Icons.search, color: Colors.grey),
+                  border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  contentPadding: EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                ),
+              ),
+            ),
+          ),
+          
+          Positioned(
+            top: 310, 
+            left: 0, 
+            right: 0, 
+            bottom: 0,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16),
+                  child: Text(
+                    'Available Sellers',
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: WashifyColors.textDark),
+                  ),
+                ),
+                Expanded(
+                  child: _loading
+                      ? Center(child: CircularProgressIndicator())
+                      : _filteredSellers.isEmpty
+                          ? Center(child: Text('No sellers found.'))
+                          : ListView.builder(
+                              padding: EdgeInsets.symmetric(horizontal: 20, vertical: 0),
+                              itemCount: _filteredSellers.length,
+                              itemBuilder: (context, index) {
+                                return _buildSellerCard(context, _filteredSellers[index]);
+                              },
+                            ),
+                ),
+              ],
+            ),
+          )
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSellerCard(BuildContext context, UserModel seller) {
+    return Container(
+      margin: EdgeInsets.only(bottom: 16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 15, offset: Offset(0, 5))],
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(20.0),
+        child: Column(
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 60,
+                  height: 60,
+                  decoration: BoxDecoration(
+                    color: Color(0xFF00B4DB),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Center(
+                    child: Text(
+                      seller.name[0].toUpperCase(),
+                      style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                ),
+                SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(seller.name, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                      SizedBox(height: 4),
+                      Row(
+                        children: [
+                          Icon(Icons.location_on, size: 14, color: Colors.grey),
+                          SizedBox(width: 4),
+                          Text(seller.area ?? 'No Area', style: TextStyle(color: Colors.grey, fontSize: 13)),
+                        ],
+                      ),
+                      SizedBox(height: 4),
+                      Row(
+                        children: [
+                           Container(
+                             padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                             decoration: BoxDecoration(color: Colors.yellow[100], borderRadius: BorderRadius.circular(6)),
+                             child: Row(
+                               children: [
+                                 Icon(Icons.star, size: 12, color: Colors.orange),
+                                 Text(' ${seller.rating ?? "N/A"}', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.orange[800])),
+                               ],
+                             ),
+                           ),
+                           SizedBox(width: 6),
+                           Text('(${seller.reviews ?? 0} reviews)', style: TextStyle(fontSize: 12, color: Colors.grey)),
+                        ],
+                      )
+                    ],
+                  ),
+                ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text('\$${seller.pricePerWash ?? 10}', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF00B4DB))),
+                    Text('/wash', style: TextStyle(fontSize: 12, color: Colors.grey)),
+                  ],
+                )
+              ],
+            ),
+            SizedBox(height: 20),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                onPressed: () => _showOrderModal(context, seller),
+                icon: Icon(Icons.checkroom, size: 20),
+                label: Text('Place Order'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Color(0xFF00B4DB),
+                  foregroundColor: Colors.white,
+                  padding: EdgeInsets.symmetric(vertical: 16),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                  elevation: 0,
+                ),
+              ),
+            )
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showOrderModal(BuildContext context, UserModel seller) {
+    showDialog(
+      context: context,
+      builder: (_) => Dialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        insetPadding: EdgeInsets.all(20),
+        child: OrderModal(seller: seller),
+      ),
+    );
+  }
+}
+
+class OrderModal extends StatefulWidget {
+  final UserModel seller;
+  OrderModal({required this.seller});
+
+  @override
+  _OrderModalState createState() => _OrderModalState();
+}
+
+class _OrderModalState extends State<OrderModal> {
+  int _quantity = 1;
+  bool _submitting = false;
+
+  void _placeOrder() async {
+    setState(() => _submitting = true);
+    try {
+      final authService = context.read<AuthService>();
+      final dbService = context.read<DatabaseService>();
+      final currentUser = await authService.getCurrentUser();
+
+      if (currentUser == null) return;
+
+      double price = widget.seller.pricePerWash ?? 10.0;
+      double total = _quantity * price;
+
+      OrderModel order = OrderModel(
+        id: 'ORDER-${DateTime.now().millisecondsSinceEpoch}',
+        studentId: currentUser.id,
+        studentName: currentUser.name,
+        sellerId: widget.seller.id,
+        sellerName: widget.seller.name,
+        status: 'Pending',
+        items: [OrderItem(name: 'Wash Items', quantity: _quantity)],
+        amount: total,
+        date: DateTime.now().toIso8601String(),
+      );
+
+      await dbService.placeOrder(order);
+      Navigator.pop(context);
+      
+      // Navigate to Orders Tab (index 1)
+      // Since we are in a dialog, we need to find the StudentHomeScreen state if possible or just rely on the user to switch.
+      // For now, showing snackbar is enough.
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Order Placed!')));
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Failed: $e')));
+    } finally {
+      if (mounted) setState(() => _submitting = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    double price = widget.seller.pricePerWash ?? 10.0;
+    return Padding(
+      padding: const EdgeInsets.all(24.0),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text('Place Order', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
+              IconButton(onPressed: () => Navigator.pop(context), icon: Icon(Icons.close)),
+            ],
+          ),
+          SizedBox(height: 24),
+          Text('Service Provider', style: TextStyle(color: Colors.grey)),
+          SizedBox(height: 4),
+          Text(widget.seller.name, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+          SizedBox(height: 24),
+          
+          Text('Number of Suits', style: TextStyle(fontSize: 16)),
+          SizedBox(height: 12),
+          Container(
+            padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(
+              border: Border.all(color: Colors.grey[300]!),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Row(
+              children: [
+                Icon(Icons.checkroom, color: Colors.grey),
+                SizedBox(width: 16),
+                Text('$_quantity', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                Spacer(),
+                // Custom Stepper
+                // Keep it simple as per screenshot inputs usually
+                // Actually screenshot shows an input box, let's just use icons for +/- here
+              ],
+            ),
+          ),
+          // Simplified row for interaction
+             SizedBox(height: 8),
+             Row(
+               mainAxisAlignment: MainAxisAlignment.end,
+               children: [
+                 IconButton(
+                     onPressed: () => setState(() { if(_quantity>1) _quantity--; }), 
+                     icon: Icon(Icons.remove_circle_outline)
+                 ),
+                 IconButton(
+                     onPressed: () => setState(() => _quantity++), 
+                     icon: Icon(Icons.add_circle_outline)
+                 ),
+               ],
+             ),
+
+
+          SizedBox(height: 24),
+          Container(
+            padding: EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.blue[50], // Very light blue
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Price per suit', style: TextStyle(color: Colors.grey[600])),
+                    Text('Total', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF00B4DB))),
+                  ],
+                ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text('\$$price', style: TextStyle(fontWeight: FontWeight.bold)),
+                    Text('\$${(_quantity * price).toStringAsFixed(2)}', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF00B4DB))),
+                  ],
+                ),
+              ],
+            ),
+          ),
+
+          SizedBox(height: 24),
+          ElevatedButton(
+            onPressed: _submitting ? null : _placeOrder,
+            style: ElevatedButton.styleFrom(
+              padding: EdgeInsets.symmetric(vertical: 16),
+              backgroundColor: Color(0xFF00E5FF), // Cyan
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            ),
+            child: _submitting ? CircularProgressIndicator(color: Colors.white) : Text('Confirm Order', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white)),
+          )
+        ],
+      ),
+    );
+  }
+}
