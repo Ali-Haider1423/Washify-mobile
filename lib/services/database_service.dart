@@ -9,6 +9,14 @@ class DatabaseService {
   final Uuid _uuid = Uuid();
 
   // --- Users ---
+  Future<UserModel?> getUser(String uid) async {
+    DataSnapshot snapshot = await _db.child('users/$uid').get();
+    if (snapshot.exists) {
+      return UserModel.fromMap(snapshot.value as Map);
+    }
+    return null;
+  }
+
   Future<List<UserModel>> getSellers() async {
     // Note: In a real app with many users, we should use a query. 
     // RTDB filtering can be complex, for prototype fetching all users and filtering is acceptable if dataset is small.

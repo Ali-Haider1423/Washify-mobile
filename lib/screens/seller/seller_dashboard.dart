@@ -7,6 +7,7 @@ import '../../models/order_model.dart';
 import '../chat/chat_list_screen.dart';
 import '../../widgets/gradient_header.dart';
 import '../../theme.dart';
+import '../auth/login_screen.dart';
 
 class SellerDashboardScreen extends StatefulWidget {
   @override
@@ -82,7 +83,13 @@ class SellerOrdersTab extends StatelessWidget {
               ),
               child: IconButton(
                 icon: Icon(Icons.logout, color: Colors.white),
-                onPressed: () => context.read<AuthService>().signOut(),
+                onPressed: () async {
+                  await context.read<AuthService>().signOut();
+                  Navigator.of(context).pushAndRemoveUntil(
+                    MaterialPageRoute(builder: (context) => LoginScreen()),
+                    (Route<dynamic> route) => false,
+                  );
+                },
               ),
             ) : null,
           ),

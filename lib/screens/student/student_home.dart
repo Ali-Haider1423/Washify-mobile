@@ -9,6 +9,7 @@ import '../chat/chat_list_screen.dart';
 import 'order_history_screen.dart';
 import '../../widgets/gradient_header.dart';
 import '../../theme.dart';
+import '../auth/login_screen.dart';
 
 class StudentHomeScreen extends StatefulWidget {
   @override
@@ -122,7 +123,13 @@ class _SellerListTabState extends State<SellerListTab> {
                   ),
                   child: IconButton(
                     icon: Icon(Icons.logout, color: Colors.white),
-                    onPressed: () => context.read<AuthService>().signOut(),
+                    onPressed: () async {
+                      await context.read<AuthService>().signOut();
+                      Navigator.of(context).pushAndRemoveUntil(
+                        MaterialPageRoute(builder: (context) => LoginScreen()),
+                        (Route<dynamic> route) => false,
+                      );
+                    },
                   ),
                 ),
               ),
