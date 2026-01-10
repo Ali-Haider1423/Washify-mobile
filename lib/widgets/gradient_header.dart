@@ -85,7 +85,7 @@ class GradientHeader extends StatelessWidget {
                   height: 1.1,
                 ),
               ),
-              SizedBox(height: 40), // Space for floating content overlap
+              SizedBox(height: height > 200 ? 40 : 16), // Dynamic spacing
             ],
           ),
         ),
