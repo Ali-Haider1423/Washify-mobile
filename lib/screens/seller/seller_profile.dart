@@ -49,6 +49,8 @@ class _SellerProfileScreenState extends State<SellerProfileScreen> {
                        children: [
                          _buildProfileHeader(user),
                          SizedBox(height: 24),
+                         _buildPriceCard(context, user),
+                         SizedBox(height: 24),
                          _buildDiscountCard(context, user),
                          SizedBox(height: 24),
                          _buildLogoutButton(context),
@@ -90,6 +92,148 @@ class _SellerProfileScreenState extends State<SellerProfileScreen> {
              child: Text('Verified Seller', style: TextStyle(color: Colors.green, fontWeight: FontWeight.bold, fontSize: 12)),
            )
         ],
+      ),
+    );
+  }
+
+  Widget _buildPriceCard(BuildContext context, UserModel user) {
+     return StreamBuilder<UserModel?>(
+      stream: context.read<DatabaseService>().getUserStream(user.id),
+      builder: (context, snapshot) {
+        double currentPrice = (snapshot.data ?? user).pricePerWash ?? 10.0;
+        return Container(
+          padding: EdgeInsets.all(24),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(24),
+            boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 15, offset: Offset(0, 5))],
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                children: [
+                   Container(
+                     padding: EdgeInsets.all(10),
+                     decoration: BoxDecoration(color: Colors.blue.withOpacity(0.1), borderRadius: BorderRadius.circular(12)),
+                     child: Icon(Icons.attach_money, color: Colors.blue),
+                   ),
+                   SizedBox(width: 16),
+                   Column(
+                     crossAxisAlignment: CrossAxisAlignment.start,
+                     children: [
+                       Text('Service Rate', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: WashifyColors.textDark)),
+                       Text('Rs. ${currentPrice.toStringAsFixed(0)} / wash', style: TextStyle(fontSize: 14, color: Colors.grey[600])),
+                     ],
+                   ),
+                ],
+              ),
+              TextButton(
+                onPressed: () => _showEditPriceDialog(context, user.id, currentPrice),
+                child: Text('Edit', style: TextStyle(color: WashifyColors.primary)),
+              )
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  void _showEditPriceDialog(BuildContext context, String uid, double currentPrice) {
+    TextEditingController controller = TextEditingController(text: currentPrice.toStringAsFixed(0));
+    showDialog(
+      context: context,
+      builder: (context) => Dialog(
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        insetPadding: EdgeInsets.all(24),
+        child: Padding(
+          padding: const EdgeInsets.all(24.0),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'Set Price',
+                style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: WashifyColors.textDark),
+              ),
+              SizedBox(height: 8),
+              Text(
+                'Enter your service rate per wash below.',
+                style: TextStyle(color: Colors.grey, fontSize: 14),
+                textAlign: TextAlign.center,
+              ),
+              SizedBox(height: 24),
+              Container(
+                decoration: BoxDecoration(
+                  color: Colors.grey[50], // Light grey bg for input
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: Colors.grey[200]!),
+                ),
+                padding: EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                child: TextField(
+                  controller: controller,
+                  keyboardType: TextInputType.number,
+                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: WashifyColors.textDark),
+                  textAlign: TextAlign.center,
+                  decoration: InputDecoration(
+                    prefixText: 'Rs. ',
+                    prefixStyle: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.grey[400]),
+                    suffixText: 'PKR',
+                    suffixStyle: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.grey),
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    contentPadding: EdgeInsets.symmetric(vertical: 16),
+                  ),
+                ),
+              ),
+              SizedBox(height: 32),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextButton(
+                      onPressed: () => Navigator.pop(context),
+                      style: TextButton.styleFrom(
+                         padding: EdgeInsets.symmetric(vertical: 16),
+                         foregroundColor: Colors.grey[600],
+                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                      ),
+                      child: Text('Cancel', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                    ),
+                  ),
+                  SizedBox(width: 12),
+                  Expanded(
+                    child: Container(
+                      decoration: BoxDecoration(
+                        gradient: WashifyColors.primaryGradient,
+                        borderRadius: BorderRadius.circular(16),
+                        boxShadow: [BoxShadow(color: WashifyColors.primary.withOpacity(0.3), blurRadius: 10, offset: Offset(0, 5))],
+                      ),
+                      child: ElevatedButton(
+                        onPressed: () async {
+                          double? newPrice = double.tryParse(controller.text);
+                          if (newPrice != null) {
+                            await context.read<DatabaseService>().updateUserPrice(uid, newPrice);
+                            Navigator.pop(context);
+                          }
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.transparent,
+                          shadowColor: Colors.transparent,
+                          foregroundColor: Colors.white,
+                          padding: EdgeInsets.symmetric(vertical: 16),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                        ),
+                        child: Text('Save Price', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                      ),
+                    ),
+                  ),
+                ],
+              )
+            ],
+          ),
+        ),
       ),
     );
   }

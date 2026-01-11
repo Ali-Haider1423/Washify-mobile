@@ -8,6 +8,8 @@ class OrderModel {
   final List<OrderItem> items;
   final double amount;
   final String date;
+  final double? rating;
+  final String? review;
 
   OrderModel({
     required this.id,
@@ -19,6 +21,8 @@ class OrderModel {
     required this.items,
     required this.amount,
     required this.date,
+    this.rating,
+    this.review,
   });
 
   Map<String, dynamic> toMap() {
@@ -32,6 +36,8 @@ class OrderModel {
       'items': items.map((x) => x.toMap()).toList(),
       'amount': amount,
       'date': date,
+      'rating': rating,
+      'review': review,
     };
   }
 
@@ -47,6 +53,8 @@ class OrderModel {
           (map['items'] as List<dynamic>).map((x) => OrderItem.fromMap(x))),
       amount: (map['amount'] as num).toDouble(),
       date: map['date'] ?? '',
+      rating: map['rating'] != null ? (map['rating'] as num).toDouble() : null,
+      review: map['review'],
     );
   }
 }

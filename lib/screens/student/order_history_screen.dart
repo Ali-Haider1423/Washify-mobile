@@ -100,6 +100,7 @@ class OrderHistoryScreen extends StatelessWidget {
                             )
                           ],
                         ),
+
                         Padding(
                           padding: const EdgeInsets.symmetric(vertical: 16.0),
                           child: Divider(),
@@ -107,8 +108,32 @@ class OrderHistoryScreen extends StatelessWidget {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text('Total Amount', style: TextStyle(fontSize: 16, color: Colors.grey)),
-                            Text('Rs. ${order.amount.toStringAsFixed(0)}', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF00B4DB))),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text('Total Amount', style: TextStyle(fontSize: 16, color: Colors.grey)),
+                                Text('Rs. ${order.amount.toStringAsFixed(0)}', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: WashifyColors.primary)),
+                              ],
+                            ),
+                            if (order.status == 'Completed')
+                               if (order.rating == null)
+                                 ElevatedButton(
+                                   onPressed: () => _showRateDialog(context, order),
+                                   style: ElevatedButton.styleFrom(
+                                     backgroundColor: WashifyColors.primary,
+                                     foregroundColor: Colors.white,
+                                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                   ),
+                                   child: Text('Rate Service'),
+                                 )
+                               else
+                                 Row(
+                                   children: [
+                                     Icon(Icons.star, color: Colors.amber, size: 20),
+                                     SizedBox(width: 4),
+                                     Text(order.rating!.toStringAsFixed(1), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                                   ],
+                                 )
                           ],
                         )
                       ],
@@ -120,6 +145,86 @@ class OrderHistoryScreen extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+
+  void _showRateDialog(BuildContext context, OrderModel order) {
+    double _rating = 5.0;
+    TextEditingController _reviewController = TextEditingController();
+
+    showDialog(
+      context: context,
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, setState) {
+            return Dialog(
+              backgroundColor: Colors.white,
+              surfaceTintColor: Colors.transparent,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+              insetPadding: EdgeInsets.all(24),
+              child: Padding(
+                padding: const EdgeInsets.all(24.0),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text('Rate Your Experience', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+                    SizedBox(height: 8),
+                    Text('How was the service provided by ${order.sellerName}?', textAlign: TextAlign.center, style: TextStyle(color: Colors.grey)),
+                    SizedBox(height: 24),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: List.generate(5, (index) {
+                        return IconButton(
+                          onPressed: () => setState(() => _rating = index + 1.0),
+                          icon: Icon(
+                            index < _rating ? Icons.star : Icons.star_border,
+                            color: Colors.amber,
+                            size: 40,
+                          ),
+                        );
+                      }),
+                    ),
+                    SizedBox(height: 24),
+                    TextField(
+                      controller: _reviewController,
+                      maxLines: 3,
+                      decoration: InputDecoration(
+                         hintText: 'Write a review (optional)...',
+                         filled: true,
+                         fillColor: Colors.grey[50],
+                         border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
+                      ),
+                    ),
+                    SizedBox(height: 24),
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        onPressed: () async {
+                          await context.read<DatabaseService>().submitOrderRating(
+                            order.id, 
+                            order.sellerId, 
+                            _rating, 
+                            _reviewController.text
+                          );
+                          Navigator.pop(context);
+                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Thank you for your rating!')));
+                        },
+                         style: ElevatedButton.styleFrom(
+                           backgroundColor: WashifyColors.primary,
+                           foregroundColor: Colors.white,
+                           padding: EdgeInsets.symmetric(vertical: 16),
+                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                         ),
+                        child: Text('Submit Rating', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                      ),
+                    )
+                  ],
+                ),
+              ),
+            );
+          }
+        );
+      }
     );
   }
 

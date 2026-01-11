@@ -114,6 +114,42 @@ class DatabaseService {
     await _db.child('orders/$orderId').update({'status': newStatus});
   }
 
+  Future<void> submitOrderRating(String orderId, String sellerId, double rating, String review) async {
+    // 1. Update Order
+    await _db.child('orders/$orderId').update({
+      'rating': rating,
+      'review': review,
+    });
+
+    // 2. Recalculate Seller Average
+    // Fetch all orders for this seller (inefficient for large scale, but fine for prototype)
+    // Better approach: Maintain 'totalRating' and 'ratingCount' on User model and increment atomically.
+    // For now, we will fetch orders to be safe.
+    
+    DataSnapshot snapshot = await _db.child('orders').get();
+    if (snapshot.exists) {
+       Map<dynamic, dynamic> values = snapshot.value as Map;
+       double totalRating = 0;
+       int count = 0;
+       
+       values.forEach((key, value) {
+         OrderModel o = OrderModel.fromMap(value);
+         if (o.sellerId == sellerId && o.rating != null) {
+           totalRating += o.rating!;
+           count++;
+         }
+       });
+
+       double newAverage = count > 0 ? totalRating / count : 0;
+       
+       // Update Seller Profile
+       await _db.child('users/$sellerId').update({
+         'rating': newAverage,
+         'reviews': count,
+       });
+    }
+  }
+
   // --- Chats ---
   Stream<List<ChatModel>> getChatsStream(String userId) {
     return _db.child('chats').onValue.map((event) {
