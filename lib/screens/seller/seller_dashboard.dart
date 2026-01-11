@@ -10,6 +10,8 @@ import '../../widgets/gradient_header.dart';
 import '../../theme.dart';
 import '../auth/login_screen.dart';
 
+import 'seller_profile.dart';
+
 class SellerDashboardScreen extends StatefulWidget {
   @override
   _SellerDashboardScreenState createState() => _SellerDashboardScreenState();
@@ -22,8 +24,8 @@ class _SellerDashboardScreenState extends State<SellerDashboardScreen> {
   final List<Widget> _pages = [
     SellerOrdersTab(statusFilter: 'Pending'),
     SellerOrdersTab(statusFilter: 'In Progress'),
-    SellerOrdersTab(statusFilter: 'Completed'),
     ChatListScreen(),
+    SellerProfileScreen(), // New Profile Tab
   ];
 
   @override
@@ -33,26 +35,23 @@ class _SellerDashboardScreenState extends State<SellerDashboardScreen> {
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-          boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 20, offset: Offset(0, -5))],
+          boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 10, offset: Offset(0, -2))],
         ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-          child: BottomNavigationBar(
-            currentIndex: _currentIndex,
-            onTap: (index) => setState(() => _currentIndex = index),
-            backgroundColor: Colors.white,
-            selectedItemColor: Color(0xFF00B4DB),
-            unselectedItemColor: Colors.grey[400],
-            showUnselectedLabels: true,
-            type: BottomNavigationBarType.fixed,
-            items: [
-              BottomNavigationBarItem(icon: Icon(Icons.home_rounded), label: 'Pending'),
-              BottomNavigationBarItem(icon: Icon(Icons.access_time_rounded), label: 'In Progress'),
-              BottomNavigationBarItem(icon: Icon(Icons.check_circle_outline_rounded), label: 'Completed'),
-              BottomNavigationBarItem(icon: Icon(Icons.chat_bubble_rounded), label: 'Chats'),
-            ],
-          ),
+        child: BottomNavigationBar(
+          currentIndex: _currentIndex,
+          onTap: (index) => setState(() => _currentIndex = index),
+          selectedItemColor: WashifyColors.primary,
+          unselectedItemColor: Colors.grey,
+          showUnselectedLabels: true,
+          type: BottomNavigationBarType.fixed,
+          backgroundColor: Colors.white,
+          elevation: 0,
+          items: [
+            BottomNavigationBarItem(icon: Icon(Icons.dashboard_outlined), activeIcon: Icon(Icons.dashboard), label: 'New'),
+            BottomNavigationBarItem(icon: Icon(Icons.local_laundry_service_outlined), activeIcon: Icon(Icons.local_laundry_service), label: 'Active'),
+            BottomNavigationBarItem(icon: Icon(Icons.chat_bubble_outline), activeIcon: Icon(Icons.chat_bubble), label: 'Chat'),
+            BottomNavigationBarItem(icon: Icon(Icons.person_outline), activeIcon: Icon(Icons.person), label: 'Profile'),
+          ],
         ),
       ),
     );
@@ -121,34 +120,6 @@ class SellerOrdersTab extends StatelessWidget {
               );
             },
           ),
-
-          // Action Layer (Logout Button) - On top of ListView
-          if (statusFilter == 'Pending')
-            Positioned(
-              top: 0,
-              right: 0,
-              child: SafeArea(
-                 child: Padding(
-                   padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 12.0), // Matches Header padding
-                   child: Container(
-                    decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.2),
-                      shape: BoxShape.circle,
-                    ),
-                    child: IconButton(
-                      icon: Icon(Icons.logout, color: Colors.white),
-                      onPressed: () async {
-                        await context.read<AuthService>().signOut();
-                        Navigator.of(context).pushAndRemoveUntil(
-                          MaterialPageRoute(builder: (context) => LoginScreen()),
-                          (Route<dynamic> route) => false,
-                        );
-                      },
-                    ),
-                  ),
-                 ),
-              ),
-            ),
         ],
       ),
     );

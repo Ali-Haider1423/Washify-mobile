@@ -276,8 +276,18 @@ class _SellerListTabState extends State<SellerListTab> {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Text('Rs. ${seller.pricePerWash?.toStringAsFixed(0) ?? "10"}', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF00B4DB))),
+                    Text('Rs. ${seller.pricePerWash?.toStringAsFixed(0) ?? "10"}', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: WashifyColors.primary)),
                     Text('/wash', style: TextStyle(fontSize: 12, color: Colors.grey)),
+                    if ((seller.discountPercent ?? 0) > 0)
+                      Container(
+                        margin: EdgeInsets.only(top: 4),
+                        padding: EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                        decoration: BoxDecoration(color: Colors.green, borderRadius: BorderRadius.circular(8)),
+                        child: Text(
+                          '${seller.discountPercent!.toStringAsFixed(0)}% OFF',
+                          style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
+                        ),
+                      )
                   ],
                 )
               ],
@@ -369,6 +379,14 @@ class _OrderModalState extends State<OrderModal> {
   @override
   Widget build(BuildContext context) {
     double price = widget.seller.pricePerWash ?? 10.0;
+    double discountPercent = widget.seller.discountPercent ?? 0;
+    int minOrder = widget.seller.minOrderForDiscount ?? 0;
+    
+    bool isDiscountApplied = discountPercent > 0 && _quantity >= minOrder;
+    double subtotal = _quantity * price;
+    double discountAmount = isDiscountApplied ? (subtotal * discountPercent / 100) : 0;
+    double total = subtotal - discountAmount;
+
     return Padding(
       padding: const EdgeInsets.all(24.0),
       child: Column(
@@ -419,7 +437,7 @@ class _OrderModalState extends State<OrderModal> {
                       Container(width: 1, height: 20, color: Colors.grey[200]),
                       IconButton(
                         onPressed: () => setState(() => _quantity++), 
-                        icon: Icon(Icons.add, size: 20, color: Color(0xFF00B4DB)),
+                        icon: Icon(Icons.add, size: 20, color: WashifyColors.primary),
                         constraints: BoxConstraints(minWidth: 40, minHeight: 40),
                       ),
                     ],
@@ -428,13 +446,26 @@ class _OrderModalState extends State<OrderModal> {
               ],
             ),
           ),
-
+          if (discountPercent > 0)
+             Padding(
+               padding: const EdgeInsets.only(top: 8.0),
+               child: Text(
+                 isDiscountApplied 
+                   ? 'Discount Applied: ${discountPercent.toStringAsFixed(0)}% OFF' 
+                   : 'Order $minOrder+ suits to get ${discountPercent.toStringAsFixed(0)}% OFF',
+                 style: TextStyle(
+                   color: isDiscountApplied ? Colors.green : Colors.orange,
+                   fontSize: 12, 
+                   fontWeight: FontWeight.bold
+                 ),
+               ),
+             ),
 
           SizedBox(height: 24),
           Container(
             padding: EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Color(0xFFF7F9FC), // Washify Background
+              color: WashifyColors.background,
               borderRadius: BorderRadius.circular(16),
             ),
             child: Row(
@@ -444,14 +475,19 @@ class _OrderModalState extends State<OrderModal> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text('Price per suit', style: TextStyle(color: Colors.grey[600])),
-                    Text('Total', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF00B4DB))),
+                    Text('Total', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: WashifyColors.primary)),
                   ],
                 ),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     Text('Rs. ${price.toStringAsFixed(0)}', style: TextStyle(fontWeight: FontWeight.bold)),
-                    Text('Rs. ${(_quantity * price).toStringAsFixed(0)}', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF00B4DB))),
+                    if (isDiscountApplied)
+                      Text(
+                        'Rs. ${subtotal.toStringAsFixed(0)}',
+                        style: TextStyle(fontSize: 14, decoration: TextDecoration.lineThrough, color: Colors.grey),
+                      ),
+                    Text('Rs. ${total.toStringAsFixed(0)}', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: WashifyColors.primary)),
                   ],
                 ),
               ],

@@ -7,6 +7,8 @@ class UserModel {
   final double? rating;
   final int? reviews;
   final double? pricePerWash;
+  final double? discountPercent;
+  final int? minOrderForDiscount;
 
   UserModel({
     required this.id,
@@ -17,6 +19,8 @@ class UserModel {
     this.rating,
     this.reviews,
     this.pricePerWash,
+    this.discountPercent,
+    this.minOrderForDiscount,
   });
 
   factory UserModel.fromMap(Map<dynamic, dynamic> data) {
@@ -29,6 +33,8 @@ class UserModel {
       rating: data['rating'] != null ? (data['rating'] as num).toDouble() : null,
       reviews: data['reviews'] != null ? (data['reviews'] as num).toInt() : null,
       pricePerWash: data['pricePerWash'] != null ? (data['pricePerWash'] as num).toDouble() : null,
+      discountPercent: data['discountPercent'] != null ? (data['discountPercent'] as num).toDouble() : null,
+      minOrderForDiscount: data['minOrderForDiscount'] != null ? (data['minOrderForDiscount'] as num).toInt() : null,
     );
   }
 
@@ -42,6 +48,8 @@ class UserModel {
       'rating': rating,
       'reviews': reviews,
       'pricePerWash': pricePerWash,
+      'discountPercent': discountPercent,
+      'minOrderForDiscount': minOrderForDiscount,
     };
   }
 }
