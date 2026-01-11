@@ -108,7 +108,7 @@ class OrderHistoryScreen extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text('Total Amount', style: TextStyle(fontSize: 16, color: Colors.grey)),
-                            Text('\$${order.amount.toStringAsFixed(2)}', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF00B4DB))),
+                            Text('Rs. ${order.amount.toStringAsFixed(0)}', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF00B4DB))),
                           ],
                         )
                       ],

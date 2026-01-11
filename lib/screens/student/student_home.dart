@@ -276,7 +276,7 @@ class _SellerListTabState extends State<SellerListTab> {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Text('\$${seller.pricePerWash ?? 10}', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF00B4DB))),
+                    Text('Rs. ${seller.pricePerWash?.toStringAsFixed(0) ?? "10"}', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF00B4DB))),
                     Text('/wash', style: TextStyle(fontSize: 12, color: Colors.grey)),
                   ],
                 )
@@ -358,8 +358,6 @@ class _OrderModalState extends State<OrderModal> {
       Navigator.pop(context);
       
       // Navigate to Orders Tab (index 1)
-      // Since we are in a dialog, we need to find the StudentHomeScreen state if possible or just rely on the user to switch.
-      // For now, showing snackbar is enough.
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Order Placed!')));
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Failed: $e')));
@@ -452,8 +450,8 @@ class _OrderModalState extends State<OrderModal> {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Text('\$$price', style: TextStyle(fontWeight: FontWeight.bold)),
-                    Text('\$${(_quantity * price).toStringAsFixed(2)}', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF00B4DB))),
+                    Text('Rs. ${price.toStringAsFixed(0)}', style: TextStyle(fontWeight: FontWeight.bold)),
+                    Text('Rs. ${(_quantity * price).toStringAsFixed(0)}', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF00B4DB))),
                   ],
                 ),
               ],

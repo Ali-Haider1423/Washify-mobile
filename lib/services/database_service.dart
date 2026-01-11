@@ -17,6 +17,15 @@ class DatabaseService {
     return null;
   }
 
+  Stream<UserModel?> getUserStream(String uid) {
+    return _db.child('users/$uid').onValue.map((event) {
+      if (event.snapshot.exists) {
+        return UserModel.fromMap(event.snapshot.value as Map);
+      }
+      return null;
+    });
+  }
+
   Future<List<UserModel>> getSellers() async {
     // Note: In a real app with many users, we should use a query. 
     // RTDB filtering can be complex, for prototype fetching all users and filtering is acceptable if dataset is small.
@@ -36,6 +45,10 @@ class DatabaseService {
       });
     }
     return sellers;
+  }
+
+  Future<void> updateUserPrice(String uid, double price) async {
+    await _db.child('users/$uid').update({'pricePerWash': price});
   }
 
   // --- Orders ---
