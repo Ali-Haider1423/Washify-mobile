@@ -35,6 +35,7 @@ class _SellerProfileScreenState extends State<SellerProfileScreen> {
                     subtitle: 'Manage account & settings',
                     height: 190,
                     bottomPadding: 50,
+                    onBack: () => Navigator.pop(context),
                   ),
                   Expanded(child: Container()),
                 ],

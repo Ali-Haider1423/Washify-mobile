@@ -10,6 +10,7 @@ import 'order_history_screen.dart';
 import '../../widgets/gradient_header.dart';
 import '../../theme.dart';
 import '../auth/login_screen.dart';
+import 'student_profile.dart';
 
 class StudentHomeScreen extends StatefulWidget {
   @override
@@ -102,26 +103,30 @@ class _SellerListTabState extends State<SellerListTab> {
   @override
   Widget build(BuildContext context) {
     // Access user for welcome name
-    final user = context.read<AuthService>().getCurrentUser(); 
-    // This is async, simplified for UI proof:
-    final authUser = context.read<User?>();
+    final authUser = context.watch<User?>(); 
 
     return Scaffold(
       backgroundColor: WashifyColors.background,
       body: Stack(
         children: [
-          Column(
-            children: [
-              GradientHeader(
-                title: 'Find Laundry', // Shortened
-                subtitle: 'Welcome, ${authUser?.email?.split('@')[0] ?? "Student"}',
-                height: 190,
-                bottomPadding: 75, // Pushed up to clear 125px search bar
-                titleFontSize: 26, // Smaller font
-                // Trailing removed
-              ),
-              Expanded(child: Container()), 
-            ],
+          StreamBuilder<UserModel?>(
+            stream: authUser != null ? context.read<DatabaseService>().getUserStream(authUser.uid) : Stream.value(null),
+            builder: (context, snapshot) {
+              final userModel = snapshot.data;
+              return Column(
+                children: [
+                  GradientHeader(
+                    title: 'Find Laundry', 
+                    subtitle: 'Welcome, ${userModel?.name.split(' ')[0] ?? authUser?.displayName ?? "Student"}',
+                    location: userModel?.area ?? 'Set Location',
+                    height: 190,
+                    bottomPadding: 75, 
+                    titleFontSize: 26, 
+                  ),
+                  Expanded(child: Container()), 
+                ],
+              );
+            }
           ),
           
           Positioned(
@@ -180,30 +185,29 @@ class _SellerListTabState extends State<SellerListTab> {
             ),
           ),
 
-          // Action Layer (Logout Button)
+          // Profile Button (Positioned at Top Right)
           Positioned(
-            top: 0,
-            right: 0,
-            child: SafeArea(
-               child: Padding(
-                 padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 12.0),
-                 child: Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.2),
-                    shape: BoxShape.circle,
-                  ),
-                  child: IconButton(
-                    icon: Icon(Icons.logout, color: Colors.white),
-                    onPressed: () async {
-                      await context.read<AuthService>().signOut();
-                      Navigator.of(context).pushAndRemoveUntil(
-                        MaterialPageRoute(builder: (context) => LoginScreen()),
-                        (Route<dynamic> route) => false,
-                      );
-                    },
-                  ),
+            top: 50,
+            right: 24,
+            child: GestureDetector(
+              onTap: () {
+                Navigator.push(context, MaterialPageRoute(builder: (_) => StudentProfileScreen()));
+              },
+              child: Container(
+                padding: EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.2),
+                      blurRadius: 8,
+                      offset: Offset(0, 4),
+                    )
+                  ],
                 ),
-               ),
+                child: Icon(Icons.person, color: Color(0xFF00B4DB), size: 24),
+              ),
             ),
           ),
         ],

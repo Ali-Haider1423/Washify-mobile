@@ -10,6 +10,7 @@ class GradientHeader extends StatelessWidget {
   final VoidCallback? onBack;
   final double? bottomPadding;
   final double? titleFontSize;
+  final String? location;
 
   const GradientHeader({
     Key? key,
@@ -21,6 +22,7 @@ class GradientHeader extends StatelessWidget {
     this.onBack,
     this.bottomPadding,
     this.titleFontSize,
+    this.location,
   }) : super(key: key);
 
   @override
@@ -75,7 +77,7 @@ class GradientHeader extends StatelessWidget {
                     if(onBack == null) ...[ // Only show location/welcome if not a back-nav header
                          Icon(Icons.location_on, color: Colors.white, size: 16),
                          SizedBox(width: 4),
-                         Text('University Road, NY', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                         Text(location ?? 'University Road, NY', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
                     ]
                   ],
                 ),

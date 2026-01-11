@@ -58,6 +58,10 @@ class DatabaseService {
     });
   }
 
+  Future<void> updateUserArea(String uid, String area) async {
+    await _db.child('users/$uid').update({'area': area});
+  }
+
   // --- Orders ---
   Future<OrderModel> placeOrder(OrderModel order) async {
     // Save order

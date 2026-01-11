@@ -24,8 +24,8 @@ class _SellerDashboardScreenState extends State<SellerDashboardScreen> {
   final List<Widget> _pages = [
     SellerOrdersTab(statusFilter: 'Pending'),
     SellerOrdersTab(statusFilter: 'In Progress'),
+    SellerOrdersTab(statusFilter: 'Completed'), // Restored Completed Tab
     ChatListScreen(),
-    SellerProfileScreen(), // New Profile Tab
   ];
 
   @override
@@ -49,8 +49,8 @@ class _SellerDashboardScreenState extends State<SellerDashboardScreen> {
           items: [
             BottomNavigationBarItem(icon: Icon(Icons.dashboard_outlined), activeIcon: Icon(Icons.dashboard), label: 'New'),
             BottomNavigationBarItem(icon: Icon(Icons.local_laundry_service_outlined), activeIcon: Icon(Icons.local_laundry_service), label: 'Active'),
+            BottomNavigationBarItem(icon: Icon(Icons.check_circle_outline), activeIcon: Icon(Icons.check_circle), label: 'Completed'),
             BottomNavigationBarItem(icon: Icon(Icons.chat_bubble_outline), activeIcon: Icon(Icons.chat_bubble), label: 'Chat'),
-            BottomNavigationBarItem(icon: Icon(Icons.person_outline), activeIcon: Icon(Icons.person), label: 'Profile'),
           ],
         ),
       ),
@@ -81,8 +81,7 @@ class SellerOrdersTab extends StatelessWidget {
               title: statusFilter == 'Pending' ? 'Dashboard' : statusFilter,
               subtitle: statusFilter == 'Pending' ? 'Welcome, ${user.displayName ?? "Partner"}' : 'Manage Orders',
               height: 190,
-              bottomPadding: 50, // Reduced to fix overflow
-              // Trailing removed from here to avoid being blocked by ListView
+              bottomPadding: 50,
             ),
           ),
           
@@ -90,7 +89,6 @@ class SellerOrdersTab extends StatelessWidget {
           StreamBuilder<List<OrderModel>>(
             stream: context.read<DatabaseService>().getOrdersStream(user.uid, 'seller'),
             builder: (context, snapshot) {
-              // ... stream builder existing code ...
               if (snapshot.connectionState == ConnectionState.waiting) {
                 return Center(child: CircularProgressIndicator());
               }
@@ -118,6 +116,32 @@ class SellerOrdersTab extends StatelessWidget {
                 },
               );
             },
+          ),
+
+          // Profile Button (Top Right)
+          Positioned(
+            top: 50, // SafeArea top padding usually around 40-50
+            right: 24,
+            child: GestureDetector(
+              onTap: () {
+                Navigator.push(context, MaterialPageRoute(builder: (_) => SellerProfileScreen()));
+              },
+              child: Container(
+                padding: EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.2),
+                      blurRadius: 8,
+                      offset: Offset(0, 4),
+                    )
+                  ],
+                ),
+                child: Icon(Icons.person, color: WashifyColors.primary, size: 24),
+              ),
+            ),
           ),
         ],
       ),
