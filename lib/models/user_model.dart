@@ -9,6 +9,7 @@ class UserModel {
   final double? pricePerWash;
   final double? discountPercent;
   final int? minOrderForDiscount;
+  final String? discountExpiry; // ISO8601 String
 
   UserModel({
     required this.id,
@@ -21,6 +22,7 @@ class UserModel {
     this.pricePerWash,
     this.discountPercent,
     this.minOrderForDiscount,
+    this.discountExpiry,
   });
 
   factory UserModel.fromMap(Map<dynamic, dynamic> data) {
@@ -35,6 +37,7 @@ class UserModel {
       pricePerWash: data['pricePerWash'] != null ? (data['pricePerWash'] as num).toDouble() : null,
       discountPercent: data['discountPercent'] != null ? (data['discountPercent'] as num).toDouble() : null,
       minOrderForDiscount: data['minOrderForDiscount'] != null ? (data['minOrderForDiscount'] as num).toInt() : null,
+      discountExpiry: data['discountExpiry'],
     );
   }
 
@@ -50,6 +53,7 @@ class UserModel {
       'pricePerWash': pricePerWash,
       'discountPercent': discountPercent,
       'minOrderForDiscount': minOrderForDiscount,
+      'discountExpiry': discountExpiry,
     };
   }
 }

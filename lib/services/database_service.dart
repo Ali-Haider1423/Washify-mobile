@@ -51,10 +51,11 @@ class DatabaseService {
     await _db.child('users/$uid').update({'pricePerWash': price});
   }
 
-  Future<void> updateUserDiscount(String uid, double percent, int minOrder) async {
+  Future<void> updateUserDiscount(String uid, double percent, int minOrder, String? expiry) async {
     await _db.child('users/$uid').update({
       'discountPercent': percent,
       'minOrderForDiscount': minOrder,
+      'discountExpiry': expiry,
     });
   }
 

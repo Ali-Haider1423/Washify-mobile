@@ -101,9 +101,19 @@ class OrderDetailsDialog extends StatelessWidget {
                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                children: [
                  Text('Total Amount', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.grey)),
-                 Text(
-                   'Rs. ${order.amount.toStringAsFixed(0)}',
-                   style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: WashifyColors.primary),
+                 Column(
+                   crossAxisAlignment: CrossAxisAlignment.end,
+                   children: [
+                     if (order.originalAmount != null && order.originalAmount! > order.amount)
+                       Text(
+                         'Rs. ${order.originalAmount!.toStringAsFixed(0)}',
+                         style: TextStyle(fontSize: 14, decoration: TextDecoration.lineThrough, color: Colors.grey),
+                       ),
+                     Text(
+                       'Rs. ${order.amount.toStringAsFixed(0)}',
+                       style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: WashifyColors.primary),
+                     ),
+                   ],
                  ),
                ],
              ),

@@ -11,6 +11,7 @@ class OrderModel {
   final double? rating;
   final String? review;
   final bool isStudentConfirmed; // New field
+  final double? originalAmount; // New field for pre-discount price
 
   OrderModel({
     required this.id,
@@ -25,6 +26,7 @@ class OrderModel {
     this.rating,
     this.review,
     this.isStudentConfirmed = false,
+    this.originalAmount,
   });
 
   Map<String, dynamic> toMap() {
@@ -41,6 +43,7 @@ class OrderModel {
       'rating': rating,
       'review': review,
       'isStudentConfirmed': isStudentConfirmed,
+      'originalAmount': originalAmount,
     };
   }
 
@@ -59,6 +62,7 @@ class OrderModel {
       rating: map['rating'] != null ? (map['rating'] as num).toDouble() : null,
       review: map['review'],
       isStudentConfirmed: map['isStudentConfirmed'] ?? false,
+      originalAmount: map['originalAmount'] != null ? (map['originalAmount'] as num).toDouble() : null,
     );
   }
 }

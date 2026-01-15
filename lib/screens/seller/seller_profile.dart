@@ -263,7 +263,7 @@ class _SellerProfileScreenState extends State<SellerProfileScreen> {
                     ],
                   ),
                   TextButton(
-                    onPressed: () => _showDiscountDialog(context, userData.id, discount, minOrder),
+                    onPressed: () => _showDiscountDialog(context, userData.id, discount, minOrder, userData.discountExpiry),
                     child: Text('Edit', style: TextStyle(color: WashifyColors.primary)),
                   )
                 ],
@@ -303,96 +303,160 @@ class _SellerProfileScreenState extends State<SellerProfileScreen> {
     );
   }
 
-  void _showDiscountDialog(BuildContext context, String uid, double currentDiscount, int currentMin) {
+  void _showDiscountDialog(BuildContext context, String uid, double currentDiscount, int currentMin, String? currentExpiry) {
     TextEditingController discountController = TextEditingController(text: currentDiscount > 0 ? currentDiscount.toStringAsFixed(0) : '');
     TextEditingController minOrderController = TextEditingController(text: currentMin > 0 ? currentMin.toString() : '');
+    DateTime? _selectedDate = currentExpiry != null ? DateTime.tryParse(currentExpiry) : null;
+    TimeOfDay? _selectedTime = _selectedDate != null ? TimeOfDay.fromDateTime(_selectedDate) : null;
 
     showDialog(
       context: context,
-      builder: (context) => Dialog(
-        backgroundColor: Colors.white,
-        surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        insetPadding: EdgeInsets.all(24),
-        child: Padding(
-          padding: const EdgeInsets.all(24.0),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('Setup Discount', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: WashifyColors.textDark)),
-              SizedBox(height: 8),
-              Text('Offer a discount to attract more students given a minimum order size.', style: TextStyle(color: Colors.grey, fontSize: 13)),
-              SizedBox(height: 24),
-              
-              Text('Discount Percentage (%)', style: TextStyle(fontWeight: FontWeight.w600)),
-              SizedBox(height: 8),
-              Container(
-                decoration: BoxDecoration(color: Colors.grey[50], borderRadius: BorderRadius.circular(12), border: Border.all(color: Colors.grey[200]!)),
-                child: TextField(
-                  controller: discountController,
-                  keyboardType: TextInputType.number,
-                  decoration: InputDecoration(
-                    hintText: 'e.g. 20', contentPadding: EdgeInsets.symmetric(horizontal: 16), border: InputBorder.none, suffixText: '%'
-                  ),
-                ),
-              ),
-              
-              SizedBox(height: 16),
-              
-              Text('Minimum Order (Suits)', style: TextStyle(fontWeight: FontWeight.w600)),
-              SizedBox(height: 8),
-              Container(
-                decoration: BoxDecoration(color: Colors.grey[50], borderRadius: BorderRadius.circular(12), border: Border.all(color: Colors.grey[200]!)),
-                child: TextField(
-                  controller: minOrderController,
-                  keyboardType: TextInputType.number,
-                  decoration: InputDecoration(
-                    hintText: 'e.g. 10', contentPadding: EdgeInsets.symmetric(horizontal: 16), border: InputBorder.none, suffixText: 'Suits'
-                  ),
-                ),
-              ),
-
-              SizedBox(height: 32),
-              
-              Row(
-                children: [
-                  Expanded(
-                    child: TextButton(
-                      onPressed: () => Navigator.pop(context),
-                      style: TextButton.styleFrom(padding: EdgeInsets.symmetric(vertical: 16)),
-                      child: Text('Cancel', style: TextStyle(color: Colors.grey)),
-                    ),
-                  ),
-                  SizedBox(width: 12),
-                  Expanded(
-                    child: Container(
-                      decoration: BoxDecoration(
-                        gradient: WashifyColors.primaryGradient,
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      child: ElevatedButton(
-                        onPressed: () async {
-                          double percent = double.tryParse(discountController.text) ?? 0;
-                          int minOrder = int.tryParse(minOrderController.text) ?? 0;
-                          await context.read<DatabaseService>().updateUserDiscount(uid, percent, minOrder);
-                          Navigator.pop(context);
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.transparent,
-                          shadowColor: Colors.transparent,
-                          foregroundColor: Colors.white,
-                          padding: EdgeInsets.symmetric(vertical: 16),
+      builder: (context) => StatefulBuilder(
+        builder: (context, setState) {
+          return Dialog(
+            backgroundColor: Colors.white,
+            surfaceTintColor: Colors.transparent,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+            insetPadding: EdgeInsets.all(24),
+            child: Padding(
+              padding: const EdgeInsets.all(24.0),
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Setup Discount', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: WashifyColors.textDark)),
+                    SizedBox(height: 8),
+                    Text('Offer a discount to attract more students given a minimum order size.', style: TextStyle(color: Colors.grey, fontSize: 13)),
+                    SizedBox(height: 24),
+                    
+                    Text('Discount Percentage (%)', style: TextStyle(fontWeight: FontWeight.w600)),
+                    SizedBox(height: 8),
+                    Container(
+                      decoration: BoxDecoration(color: Colors.grey[50], borderRadius: BorderRadius.circular(12), border: Border.all(color: Colors.grey[200]!)),
+                      child: TextField(
+                        controller: discountController,
+                        keyboardType: TextInputType.number,
+                        decoration: InputDecoration(
+                          hintText: 'e.g. 20', contentPadding: EdgeInsets.symmetric(horizontal: 16), border: InputBorder.none, suffixText: '%'
                         ),
-                        child: Text('Save Offer', style: TextStyle(fontWeight: FontWeight.bold)),
                       ),
                     ),
-                  ),
-                ],
-              )
-            ],
-          ),
-        ),
+                    
+                    SizedBox(height: 16),
+                    
+                    Text('Minimum Order (Suits)', style: TextStyle(fontWeight: FontWeight.w600)),
+                    SizedBox(height: 8),
+                    Container(
+                      decoration: BoxDecoration(color: Colors.grey[50], borderRadius: BorderRadius.circular(12), border: Border.all(color: Colors.grey[200]!)),
+                      child: TextField(
+                        controller: minOrderController,
+                        keyboardType: TextInputType.number,
+                        decoration: InputDecoration(
+                          hintText: 'e.g. 10', contentPadding: EdgeInsets.symmetric(horizontal: 16), border: InputBorder.none, suffixText: 'Suits'
+                        ),
+                      ),
+                    ),
+
+                    SizedBox(height: 16),
+
+                    Text('Offer Expires On', style: TextStyle(fontWeight: FontWeight.w600)),
+                    SizedBox(height: 8),
+                    InkWell(
+                      onTap: () async {
+                         final DateTime? pickedDate = await showDatePicker(
+                           context: context,
+                           initialDate: _selectedDate ?? DateTime.now(),
+                           firstDate: DateTime.now(),
+                           lastDate: DateTime.now().add(Duration(days: 365)),
+                         );
+                         if (pickedDate != null) {
+                           final TimeOfDay? pickedTime = await showTimePicker(
+                             context: context,
+                             initialTime: _selectedTime ?? TimeOfDay.now(),
+                           );
+                           if (pickedTime != null) {
+                             setState(() {
+                               _selectedDate = pickedDate;
+                               _selectedTime = pickedTime;
+                             });
+                           }
+                         }
+                      },
+                      child: Container(
+                        padding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                        decoration: BoxDecoration(color: Colors.grey[50], borderRadius: BorderRadius.circular(12), border: Border.all(color: Colors.grey[200]!)),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              _selectedDate != null 
+                                ? "${_selectedDate!.year}-${_selectedDate!.month.toString().padLeft(2, '0')}-${_selectedDate!.day.toString().padLeft(2, '0')} ${_selectedTime!.format(context)}"
+                                : 'Select Date & Time',
+                              style: TextStyle(color: _selectedDate != null ? Colors.black : Colors.grey),
+                            ),
+                            Icon(Icons.calendar_today, size: 20, color: Colors.grey),
+                          ],
+                        ),
+                      ),
+                    ),
+              
+                    SizedBox(height: 32),
+                    
+                    Row(
+                      children: [
+                        Expanded(
+                          child: TextButton(
+                            onPressed: () => Navigator.pop(context),
+                            style: TextButton.styleFrom(padding: EdgeInsets.symmetric(vertical: 16)),
+                            child: Text('Cancel', style: TextStyle(color: Colors.grey)),
+                          ),
+                        ),
+                        SizedBox(width: 12),
+                        Expanded(
+                          child: Container(
+                            decoration: BoxDecoration(
+                              gradient: WashifyColors.primaryGradient,
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                            child: ElevatedButton(
+                              onPressed: () async {
+                                double percent = double.tryParse(discountController.text) ?? 0;
+                                int minOrder = int.tryParse(minOrderController.text) ?? 0;
+                                
+                                String? expiryIso;
+                                if (_selectedDate != null && _selectedTime != null) {
+                                  final dt = DateTime(
+                                    _selectedDate!.year, 
+                                    _selectedDate!.month, 
+                                    _selectedDate!.day, 
+                                    _selectedTime!.hour, 
+                                    _selectedTime!.minute
+                                  );
+                                  expiryIso = dt.toIso8601String();
+                                }
+                                
+                                await context.read<DatabaseService>().updateUserDiscount(uid, percent, minOrder, expiryIso);
+                                Navigator.pop(context);
+                              },
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.transparent,
+                                shadowColor: Colors.transparent,
+                                foregroundColor: Colors.white,
+                                padding: EdgeInsets.symmetric(vertical: 16),
+                              ),
+                              child: Text('Save Offer', style: TextStyle(fontWeight: FontWeight.bold)),
+                            ),
+                          ),
+                        ),
+                      ],
+                    )
+                  ],
+                ),
+              ),
+            ),
+          );
+        }
       ),
     );
   }

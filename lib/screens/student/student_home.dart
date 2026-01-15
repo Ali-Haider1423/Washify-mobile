@@ -296,11 +296,7 @@ class _SellerListTabState extends State<SellerListTab> {
                          children: [
                            Expanded(child: Text(seller.name, style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold))), // Reduced font size
                            if ((seller.discountPercent ?? 0) > 0)
-                             Container(
-                               padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2), // Compact badge
-                               decoration: BoxDecoration(color: Colors.red[50], borderRadius: BorderRadius.circular(6)),
-                               child: Text('${seller.discountPercent!.toStringAsFixed(0)}% OFF', style: TextStyle(color: Colors.red, fontSize: 10, fontWeight: FontWeight.bold)),
-                             )
+                             _buildDiscountBadge(seller)
                          ],
                        ),
                        SizedBox(height: 2), // Tighter spacing
@@ -369,6 +365,41 @@ class _SellerListTabState extends State<SellerListTab> {
       ),
     );
   }
+
+
+  Widget _buildDiscountBadge(UserModel seller) {
+    String? expiryText;
+    if (seller.discountExpiry != null) {
+      final expiry = DateTime.tryParse(seller.discountExpiry!);
+      if (expiry != null) {
+        final diff = expiry.difference(DateTime.now());
+        if (diff.isNegative) return SizedBox.shrink(); // Expired description
+        
+        if (diff.inDays > 0) {
+          expiryText = "Ends in ${diff.inDays}d";
+        } else {
+          expiryText = "Ends in ${diff.inHours}h ${diff.inMinutes % 60}m";
+        }
+      }
+    }
+
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      decoration: BoxDecoration(color: Colors.red[50], borderRadius: BorderRadius.circular(6)),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text('${seller.discountPercent!.toStringAsFixed(0)}% OFF', style: TextStyle(color: Colors.red, fontSize: 10, fontWeight: FontWeight.bold)),
+          if (expiryText != null) ...[
+            SizedBox(width: 4),
+            Icon(Icons.timer, size: 10, color: Colors.red),
+            SizedBox(width: 2),
+            Text(expiryText, style: TextStyle(color: Colors.red, fontSize: 10, fontWeight: FontWeight.w500)),
+          ]
+        ],
+      ),
+    );
+  }
 }
 
 class OrderModal extends StatefulWidget {
@@ -393,7 +424,22 @@ class _OrderModalState extends State<OrderModal> {
       if (currentUser == null) return;
 
       double price = widget.seller.pricePerWash ?? 10.0;
-      double total = _quantity * price;
+      double discountPercent = widget.seller.discountPercent ?? 0;
+      int minOrder = widget.seller.minOrderForDiscount ?? 0;
+      
+      // Check expiry
+      bool isExpired = false;
+      if (widget.seller.discountExpiry != null) {
+        final expiry = DateTime.tryParse(widget.seller.discountExpiry!);
+        if (expiry != null && expiry.isBefore(DateTime.now())) {
+          isExpired = true;
+        }
+      }
+
+      bool isDiscountApplied = !isExpired && discountPercent > 0 && _quantity >= minOrder;
+      double subtotal = _quantity * price;
+      double discountAmount = isDiscountApplied ? (subtotal * discountPercent / 100) : 0;
+      double total = subtotal - discountAmount;
 
       OrderModel order = OrderModel(
         id: 'ORDER-${DateTime.now().millisecondsSinceEpoch}',
@@ -404,6 +450,7 @@ class _OrderModalState extends State<OrderModal> {
         status: 'Pending',
         items: [OrderItem(name: 'Wash Items', quantity: _quantity)],
         amount: total,
+        originalAmount: isDiscountApplied ? subtotal : null,
         date: DateTime.now().toIso8601String(),
       );
 
