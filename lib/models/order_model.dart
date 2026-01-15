@@ -12,6 +12,8 @@ class OrderModel {
   final String? review;
   final bool isStudentConfirmed; // New field
   final double? originalAmount; // New field for pre-discount price
+  final bool isDelivery; // New: Delivery vs Pickup
+  final double deliveryCharge; // New: Charge amount
 
   OrderModel({
     required this.id,
@@ -27,6 +29,8 @@ class OrderModel {
     this.review,
     this.isStudentConfirmed = false,
     this.originalAmount,
+    this.isDelivery = false,
+    this.deliveryCharge = 0.0,
   });
 
   Map<String, dynamic> toMap() {
@@ -44,6 +48,8 @@ class OrderModel {
       'review': review,
       'isStudentConfirmed': isStudentConfirmed,
       'originalAmount': originalAmount,
+      'isDelivery': isDelivery,
+      'deliveryCharge': deliveryCharge,
     };
   }
 
@@ -63,6 +69,8 @@ class OrderModel {
       review: map['review'],
       isStudentConfirmed: map['isStudentConfirmed'] ?? false,
       originalAmount: map['originalAmount'] != null ? (map['originalAmount'] as num).toDouble() : null,
+      isDelivery: map['isDelivery'] ?? false,
+      deliveryCharge: map['deliveryCharge'] != null ? (map['deliveryCharge'] as num).toDouble() : 0.0,
     );
   }
 }

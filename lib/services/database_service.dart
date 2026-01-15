@@ -59,6 +59,10 @@ class DatabaseService {
     });
   }
 
+  Future<void> updateDeliveryCharges(String uid, double charges) async {
+    await _db.child('users/$uid').update({'deliveryCharges': charges});
+  }
+
   Future<void> updateUserArea(String uid, String area) async {
     await _db.child('users/$uid').update({'area': area});
   }

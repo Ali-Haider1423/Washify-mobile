@@ -55,6 +55,8 @@ class _SellerProfileScreenState extends State<SellerProfileScreen> {
                          SizedBox(height: 24),
                          _buildDiscountCard(context, user),
                          SizedBox(height: 24),
+                         _buildDeliveryCard(context, user),
+                         SizedBox(height: 24),
                          _buildLogoutButton(context),
                          SizedBox(height: 40),
                        ],
@@ -457,6 +459,142 @@ class _SellerProfileScreenState extends State<SellerProfileScreen> {
             ),
           );
         }
+      ),
+    );
+  }
+
+  Widget _buildDeliveryCard(BuildContext context, UserModel user) {
+    return StreamBuilder<UserModel?>(
+      stream: context.read<DatabaseService>().getUserStream(user.id),
+      builder: (context, snapshot) {
+        final userData = snapshot.data ?? user;
+        double delivery = userData.deliveryCharges ?? 0.0;
+
+        return ModernCard(
+          padding: EdgeInsets.all(24),
+          borderRadius: 24,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                children: [
+                   Container(
+                     padding: EdgeInsets.all(10),
+                     decoration: BoxDecoration(color: Colors.purple.withOpacity(0.1), borderRadius: BorderRadius.circular(12)),
+                     child: Icon(Icons.local_shipping, color: Colors.purple),
+                   ),
+                   SizedBox(width: 16),
+                   Column(
+                     crossAxisAlignment: CrossAxisAlignment.start,
+                     children: [
+                       Text('Delivery Charge', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: WashifyColors.textDark)),
+                       Text(delivery > 0 ? 'Rs. ${delivery.toStringAsFixed(0)}' : 'Free', style: TextStyle(fontSize: 14, color: Colors.grey[600])),
+                     ],
+                   ),
+                ],
+              ),
+              TextButton(
+                onPressed: () => _showEditDeliveryDialog(context, userData.id, delivery),
+                child: Text('Edit', style: TextStyle(color: WashifyColors.primary)),
+              )
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  void _showEditDeliveryDialog(BuildContext context, String uid, double currentCharges) {
+    TextEditingController controller = TextEditingController(text: currentCharges > 0 ? currentCharges.toStringAsFixed(0) : '');
+    showDialog(
+      context: context,
+      builder: (context) => Dialog(
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        insetPadding: EdgeInsets.all(24),
+        child: Padding(
+          padding: const EdgeInsets.all(24.0),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'Delivery Charges',
+                style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: WashifyColors.textDark),
+              ),
+              SizedBox(height: 8),
+              Text(
+                'Set your delivery fee for drop-off/pick-up services.',
+                style: TextStyle(color: Colors.grey, fontSize: 14),
+                textAlign: TextAlign.center,
+              ),
+              SizedBox(height: 24),
+              Container(
+                decoration: BoxDecoration(
+                  color: Colors.grey[50], 
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: Colors.grey[200]!),
+                ),
+                padding: EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                child: TextField(
+                  controller: controller,
+                  keyboardType: TextInputType.number,
+                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: WashifyColors.textDark),
+                  textAlign: TextAlign.center,
+                  decoration: InputDecoration(
+                    prefixText: 'Rs. ',
+                    prefixStyle: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.grey[400]),
+                    hintText: '0',
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    contentPadding: EdgeInsets.symmetric(vertical: 16),
+                  ),
+                ),
+              ),
+              SizedBox(height: 32),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextButton(
+                      onPressed: () => Navigator.pop(context),
+                      style: TextButton.styleFrom(
+                         padding: EdgeInsets.symmetric(vertical: 16),
+                         foregroundColor: Colors.grey[600],
+                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                      ),
+                      child: Text('Cancel', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                    ),
+                  ),
+                  SizedBox(width: 12),
+                  Expanded(
+                    child: Container(
+                      decoration: BoxDecoration(
+                        gradient: WashifyColors.primaryGradient,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: ElevatedButton(
+                        onPressed: () async {
+                          double? newCharges = double.tryParse(controller.text) ?? 0.0;
+                          await context.read<DatabaseService>().updateDeliveryCharges(uid, newCharges);
+                          Navigator.pop(context);
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.transparent,
+                          shadowColor: Colors.transparent,
+                          foregroundColor: Colors.white,
+                          padding: EdgeInsets.symmetric(vertical: 16),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                        ),
+                        child: Text('Save', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                      ),
+                    ),
+                  ),
+                ],
+              )
+            ],
+          ),
+        ),
       ),
     );
   }

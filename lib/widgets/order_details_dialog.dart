@@ -18,12 +18,13 @@ class OrderDetailsDialog extends StatelessWidget {
       backgroundColor: Colors.white,
       surfaceTintColor: Colors.white,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-      child: Padding(
-        padding: const EdgeInsets.all(24.0),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+      child: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.all(24.0),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
             // Header
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -93,6 +94,28 @@ class OrderDetailsDialog extends StatelessWidget {
             ),
             
              SizedBox(height: 16),
+             SizedBox(height: 16),
+             if (order.isDelivery) ...[
+               Divider(height: 1),
+               SizedBox(height: 12),
+               Row(
+                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                 children: [
+                   Row(
+                     children: [
+                       Icon(Icons.local_shipping, size: 16, color: Colors.purple),
+                       SizedBox(width: 8),
+                       Text('Delivery Charge', style: TextStyle(color: Colors.grey, fontSize: 14)),
+                     ],
+                   ),
+                   Text(
+                     order.deliveryCharge > 0 ? '+ Rs. ${order.deliveryCharge.toStringAsFixed(0)}' : 'Free',
+                     style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                   ),
+                 ],
+               ),
+               SizedBox(height: 12),
+             ],
              Divider(height: 1),
              SizedBox(height: 16),
 
@@ -135,6 +158,7 @@ class OrderDetailsDialog extends StatelessWidget {
           ],
         ),
       ),
+    ),
     );
   }
 

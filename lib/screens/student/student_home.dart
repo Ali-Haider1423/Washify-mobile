@@ -412,6 +412,7 @@ class OrderModal extends StatefulWidget {
 
 class _OrderModalState extends State<OrderModal> {
   int _quantity = 1;
+  bool _isDelivery = false; // New State
   bool _submitting = false;
 
   void _placeOrder() async {
@@ -426,10 +427,12 @@ class _OrderModalState extends State<OrderModal> {
       double price = widget.seller.pricePerWash ?? 10.0;
       double discountPercent = widget.seller.discountPercent ?? 0;
       int minOrder = widget.seller.minOrderForDiscount ?? 0;
+      double deliveryCharge = widget.seller.deliveryCharges ?? 0.0;
       
       // Check expiry
+      // ... (existing expiry check logic)
       bool isExpired = false;
-      if (widget.seller.discountExpiry != null) {
+        if (widget.seller.discountExpiry != null) {
         final expiry = DateTime.tryParse(widget.seller.discountExpiry!);
         if (expiry != null && expiry.isBefore(DateTime.now())) {
           isExpired = true;
@@ -439,7 +442,12 @@ class _OrderModalState extends State<OrderModal> {
       bool isDiscountApplied = !isExpired && discountPercent > 0 && _quantity >= minOrder;
       double subtotal = _quantity * price;
       double discountAmount = isDiscountApplied ? (subtotal * discountPercent / 100) : 0;
+      
+      // Calculate Total
       double total = subtotal - discountAmount;
+      if (_isDelivery) {
+        total += deliveryCharge;
+      }
 
       OrderModel order = OrderModel(
         id: 'ORDER-${DateTime.now().millisecondsSinceEpoch}',
@@ -450,7 +458,9 @@ class _OrderModalState extends State<OrderModal> {
         status: 'Pending',
         items: [OrderItem(name: 'Wash Items', quantity: _quantity)],
         amount: total,
-        originalAmount: isDiscountApplied ? subtotal : null,
+        originalAmount: isDiscountApplied ? (subtotal + (_isDelivery ? deliveryCharge : 0)) : null,
+        isDelivery: _isDelivery,
+        deliveryCharge: _isDelivery ? deliveryCharge : 0.0,
         date: DateTime.now().toIso8601String(),
       );
 
@@ -478,119 +488,151 @@ class _OrderModalState extends State<OrderModal> {
     double total = subtotal - discountAmount;
 
     return Padding(
-      padding: const EdgeInsets.all(24.0),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.of(context).viewInsets.bottom,
+      ),
+      child: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.all(24.0),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('Place Order', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
-              IconButton(onPressed: () => Navigator.pop(context), icon: Icon(Icons.close)),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text('Place Order', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
+                  IconButton(onPressed: () => Navigator.pop(context), icon: Icon(Icons.close)),
+                ],
+              ),
+              SizedBox(height: 24),
+              Text('Service Provider', style: TextStyle(color: Colors.grey)),
+              SizedBox(height: 4),
+              Text(widget.seller.name, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+              SizedBox(height: 24),
+              
+              Text('Number of Suits', style: TextStyle(fontSize: 16)),
+              SizedBox(height: 12),
+              Container(
+                padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                decoration: BoxDecoration(
+                  color: Colors.grey[50],
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: Colors.grey[200]!),
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.checkroom, color: Colors.grey),
+                    SizedBox(width: 16),
+                    Text('$_quantity', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                    Spacer(),
+                    Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(12),
+                        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 5)],
+                      ),
+                      child: Row(
+                        children: [
+                          IconButton(
+                            onPressed: () => setState(() { if(_quantity > 1) _quantity--; }), 
+                            icon: Icon(Icons.remove, size: 20, color: Colors.grey[700]),
+                            constraints: BoxConstraints(minWidth: 40, minHeight: 40),
+                          ),
+                          Container(width: 1, height: 20, color: Colors.grey[200]),
+                          IconButton(
+                            onPressed: () => setState(() => _quantity++), 
+                            icon: Icon(Icons.add, size: 20, color: WashifyColors.primary),
+                            constraints: BoxConstraints(minWidth: 40, minHeight: 40),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (discountPercent > 0)
+                 Padding(
+                   padding: const EdgeInsets.only(top: 8.0),
+                   child: Text(
+                     isDiscountApplied 
+                       ? 'Discount Applied: ${discountPercent.toStringAsFixed(0)}% OFF' 
+                       : 'Order $minOrder+ suits to get ${discountPercent.toStringAsFixed(0)}% OFF',
+                     style: TextStyle(
+                       color: isDiscountApplied ? Colors.green : Colors.orange,
+                       fontSize: 12, 
+                       fontWeight: FontWeight.bold
+                     ),
+                   ),
+                 ),
+
+              SizedBox(height: 24),
+              
+              Container(
+                padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: _isDelivery ? WashifyColors.primary : Colors.grey[200]!, width: _isDelivery ? 2 : 1),
+                ),
+                child: SwitchListTile(
+                  value: _isDelivery,
+                  onChanged: (val) => setState(() => _isDelivery = val),
+                  activeColor: WashifyColors.primary,
+                  title: Text('Start Delivery Service', style: TextStyle(fontWeight: FontWeight.bold)),
+                  subtitle: Text(
+                    widget.seller.deliveryCharges != null && widget.seller.deliveryCharges! > 0 
+                     ? 'pickup and drop-off (+ Rs. ${widget.seller.deliveryCharges!.toStringAsFixed(0)})'
+                     : 'pickup and drop-off (Free)',
+                    style: TextStyle(color: _isDelivery ? WashifyColors.primary : Colors.grey, fontSize: 12)
+                  ),
+                  secondary: Icon(Icons.local_shipping, color: _isDelivery ? WashifyColors.primary : Colors.grey),
+                  contentPadding: EdgeInsets.zero,
+                ),
+              ),
+
+              SizedBox(height: 24),
+              Container(
+                padding: EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: WashifyColors.background,
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Price per suit', style: TextStyle(color: Colors.grey[600])),
+                        Text('Total', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: WashifyColors.primary)),
+                      ],
+                    ),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text('Rs. ${price.toStringAsFixed(0)}', style: TextStyle(fontWeight: FontWeight.bold)),
+                        if (isDiscountApplied)
+                          Text(
+                            'Rs. ${subtotal.toStringAsFixed(0)}',
+                            style: TextStyle(fontSize: 14, decoration: TextDecoration.lineThrough, color: Colors.grey),
+                          ),
+                        Text('Rs. ${total.toStringAsFixed(0)}', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: WashifyColors.primary)),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+
+              SizedBox(height: 24),
+              ModernButton(
+                text: 'Confirm Order',
+                isLoading: _submitting,
+                onPressed: _placeOrder,
+              )
             ],
           ),
-          SizedBox(height: 24),
-          Text('Service Provider', style: TextStyle(color: Colors.grey)),
-          SizedBox(height: 4),
-          Text(widget.seller.name, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-          SizedBox(height: 24),
-          
-          Text('Number of Suits', style: TextStyle(fontSize: 16)),
-          SizedBox(height: 12),
-          Container(
-            padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            decoration: BoxDecoration(
-              color: Colors.grey[50],
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: Colors.grey[200]!),
-            ),
-            child: Row(
-              children: [
-                Icon(Icons.checkroom, color: Colors.grey),
-                SizedBox(width: 16),
-                Text('$_quantity', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                Spacer(),
-                Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                    boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 5)],
-                  ),
-                  child: Row(
-                    children: [
-                      IconButton(
-                        onPressed: () => setState(() { if(_quantity > 1) _quantity--; }), 
-                        icon: Icon(Icons.remove, size: 20, color: Colors.grey[700]),
-                        constraints: BoxConstraints(minWidth: 40, minHeight: 40),
-                      ),
-                      Container(width: 1, height: 20, color: Colors.grey[200]),
-                      IconButton(
-                        onPressed: () => setState(() => _quantity++), 
-                        icon: Icon(Icons.add, size: 20, color: WashifyColors.primary),
-                        constraints: BoxConstraints(minWidth: 40, minHeight: 40),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-          if (discountPercent > 0)
-             Padding(
-               padding: const EdgeInsets.only(top: 8.0),
-               child: Text(
-                 isDiscountApplied 
-                   ? 'Discount Applied: ${discountPercent.toStringAsFixed(0)}% OFF' 
-                   : 'Order $minOrder+ suits to get ${discountPercent.toStringAsFixed(0)}% OFF',
-                 style: TextStyle(
-                   color: isDiscountApplied ? Colors.green : Colors.orange,
-                   fontSize: 12, 
-                   fontWeight: FontWeight.bold
-                 ),
-               ),
-             ),
-
-          SizedBox(height: 24),
-          Container(
-            padding: EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: WashifyColors.background,
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Price per suit', style: TextStyle(color: Colors.grey[600])),
-                    Text('Total', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: WashifyColors.primary)),
-                  ],
-                ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text('Rs. ${price.toStringAsFixed(0)}', style: TextStyle(fontWeight: FontWeight.bold)),
-                    if (isDiscountApplied)
-                      Text(
-                        'Rs. ${subtotal.toStringAsFixed(0)}',
-                        style: TextStyle(fontSize: 14, decoration: TextDecoration.lineThrough, color: Colors.grey),
-                      ),
-                    Text('Rs. ${total.toStringAsFixed(0)}', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: WashifyColors.primary)),
-                  ],
-                ),
-              ],
-            ),
-          ),
-
-          SizedBox(height: 24),
-          ModernButton(
-            text: 'Confirm Order',
-            isLoading: _submitting,
-            onPressed: _placeOrder,
-          )
-        ],
+        ),
       ),
     );
   }
