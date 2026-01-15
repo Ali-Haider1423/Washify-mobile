@@ -77,11 +77,18 @@ class SellerOrdersTab extends StatelessWidget {
             top: 0,
             left: 0,
             right: 0,
-            child: GradientHeader(
-              title: statusFilter == 'Pending' ? 'Dashboard' : statusFilter,
-              subtitle: statusFilter == 'Pending' ? 'Welcome, ${user.displayName ?? "Partner"}' : 'Manage Orders',
-              height: 190,
-              bottomPadding: 50,
+            child: StreamBuilder<UserModel?>(
+              stream: context.read<DatabaseService>().getUserStream(user.uid),
+              builder: (context, snapshot) {
+                final userModel = snapshot.data;
+                return GradientHeader(
+                  title: statusFilter == 'Pending' ? 'Dashboard' : statusFilter,
+                  subtitle: statusFilter == 'Pending' ? 'Welcome, ${userModel?.name ?? user.displayName ?? "Partner"}' : 'Manage Orders',
+                  location: userModel?.area ?? 'Set Location',
+                  height: 190,
+                  bottomPadding: 50,
+                );
+              }
             ),
           ),
           

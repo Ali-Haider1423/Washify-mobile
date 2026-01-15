@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../../models/chat_model.dart';
+import '../../models/user_model.dart';
 import '../../services/database_service.dart';
 import 'chat_screen.dart';
 import '../../widgets/gradient_header.dart';
@@ -21,11 +22,18 @@ class ChatListScreen extends StatelessWidget {
             top: 0,
             left: 0,
             right: 0,
-            child: GradientHeader(
-              title: 'Your Chats',
-              subtitle: 'Messages',
-              height: 190,
-              bottomPadding: 50,
+            child: StreamBuilder<UserModel?>(
+              stream: context.read<DatabaseService>().getUserStream(user.uid),
+              builder: (context, snapshot) {
+                final userModel = snapshot.data;
+                return GradientHeader(
+                  title: 'Your Chats',
+                  subtitle: 'Messages',
+                  location: userModel?.area ?? 'Set Location',
+                  height: 190,
+                  bottomPadding: 50,
+                );
+              }
             ),
           ),
           StreamBuilder<List<ChatModel>>(
