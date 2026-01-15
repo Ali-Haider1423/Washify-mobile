@@ -51,10 +51,26 @@ class _SellerDashboardScreenState extends State<SellerDashboardScreen> {
           backgroundColor: Colors.white,
           elevation: 0,
           items: [
-            BottomNavigationBarItem(icon: Icon(Icons.dashboard_outlined), activeIcon: Icon(Icons.dashboard), label: 'New'),
-            BottomNavigationBarItem(icon: Icon(Icons.local_laundry_service_outlined), activeIcon: Icon(Icons.local_laundry_service), label: 'Active'),
-            BottomNavigationBarItem(icon: Icon(Icons.check_circle_outline), activeIcon: Icon(Icons.check_circle), label: 'Completed'),
-            BottomNavigationBarItem(icon: Icon(Icons.chat_bubble_outline), activeIcon: Icon(Icons.chat_bubble), label: 'Chat'),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.dashboard_outlined, shadows: [Shadow(color: Colors.black.withOpacity(0.3), blurRadius: 5, offset: Offset(0, 3))]),
+              activeIcon: Icon(Icons.dashboard, shadows: [Shadow(color: Colors.black.withOpacity(0.3), blurRadius: 5, offset: Offset(0, 3))]),
+              label: 'New'
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.local_laundry_service_outlined, shadows: [Shadow(color: Colors.black.withOpacity(0.3), blurRadius: 5, offset: Offset(0, 3))]),
+              activeIcon: Icon(Icons.local_laundry_service, shadows: [Shadow(color: Colors.black.withOpacity(0.3), blurRadius: 5, offset: Offset(0, 3))]),
+              label: 'Active'
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.check_circle_outline, shadows: [Shadow(color: Colors.black.withOpacity(0.3), blurRadius: 5, offset: Offset(0, 3))]),
+              activeIcon: Icon(Icons.check_circle, shadows: [Shadow(color: Colors.black.withOpacity(0.3), blurRadius: 5, offset: Offset(0, 3))]),
+              label: 'Completed'
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.chat_bubble_outline, shadows: [Shadow(color: Colors.black.withOpacity(0.3), blurRadius: 5, offset: Offset(0, 3))]),
+              activeIcon: Icon(Icons.chat_bubble, shadows: [Shadow(color: Colors.black.withOpacity(0.3), blurRadius: 5, offset: Offset(0, 3))]),
+              label: 'Chat'
+            ),
           ],
         ),
       ),

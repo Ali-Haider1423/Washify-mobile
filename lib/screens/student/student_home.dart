@@ -53,9 +53,18 @@ class _StudentHomeScreenState extends State<StudentHomeScreen> {
             showUnselectedLabels: true,
             type: BottomNavigationBarType.fixed,
             items: [
-              BottomNavigationBarItem(icon: Icon(Icons.home_rounded), label: 'Home'),
-              BottomNavigationBarItem(icon: Icon(Icons.inventory_2_rounded), label: 'Orders'),
-              BottomNavigationBarItem(icon: Icon(Icons.chat_bubble_rounded), label: 'Chats'),
+              BottomNavigationBarItem(
+                icon: Icon(Icons.home_rounded, shadows: [Shadow(color: Colors.black.withOpacity(0.3), blurRadius: 5, offset: Offset(0, 3))]),
+                label: 'Home'
+              ),
+              BottomNavigationBarItem(
+                icon: Icon(Icons.inventory_2_rounded, shadows: [Shadow(color: Colors.black.withOpacity(0.3), blurRadius: 5, offset: Offset(0, 3))]),
+                label: 'Orders'
+              ),
+              BottomNavigationBarItem(
+                icon: Icon(Icons.chat_bubble_rounded, shadows: [Shadow(color: Colors.black.withOpacity(0.3), blurRadius: 5, offset: Offset(0, 3))]),
+                label: 'Chats'
+              ),
             ],
           ),
         ),

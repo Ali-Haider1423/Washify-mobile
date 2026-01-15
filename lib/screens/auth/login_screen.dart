@@ -120,7 +120,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               ),
                               borderRadius: BorderRadius.circular(20),
                               boxShadow: [
-                                BoxShadow(color: Colors.black.withOpacity(0.12), blurRadius: 20, offset: Offset(0,10))
+                                BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 20, offset: Offset(0,10))
                               ]
                             ),
                           ),
@@ -142,28 +142,50 @@ class _LoginScreenState extends State<LoginScreen> {
                                 style: TextStyle(color: Colors.grey, fontSize: 14),
                               ),
                               SizedBox(height: 32),
-                              TextField(
-                                controller: _emailController,
-                                decoration: InputDecoration(
-                                  labelText: 'Email', 
-                                  prefixIcon: Icon(Icons.email_outlined),
-                                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
-                                  filled: true,
-                                  fillColor: Colors.grey[50]
+                              Container(
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(12),
+                                  boxShadow: [
+                                    BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 10, offset: Offset(0, 4))
+                                  ]
                                 ),
-                                keyboardType: TextInputType.emailAddress,
+                                child: TextField(
+                                  controller: _emailController,
+                                  decoration: InputDecoration(
+                                    labelText: 'Email', 
+                                    prefixIcon: Icon(Icons.email_outlined),
+                                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+                                    enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+                                    focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+                                    filled: true,
+                                    fillColor: Colors.white
+                                  ),
+                                  keyboardType: TextInputType.emailAddress,
+                                ),
                               ),
                               SizedBox(height: 16),
-                              TextField(
-                                controller: _passwordController,
-                                decoration: InputDecoration(
-                                  labelText: 'Password', 
-                                  prefixIcon: Icon(Icons.lock_outline),
-                                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
-                                  filled: true,
-                                  fillColor: Colors.grey[50]
+                              Container(
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(12),
+                                  boxShadow: [
+                                    BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 10, offset: Offset(0, 4))
+                                  ]
                                 ),
-                                obscureText: true,
+                                child: TextField(
+                                  controller: _passwordController,
+                                  decoration: InputDecoration(
+                                    labelText: 'Password', 
+                                    prefixIcon: Icon(Icons.lock_outline),
+                                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+                                    enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+                                    focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+                                    filled: true,
+                                    fillColor: Colors.white
+                                  ),
+                                  obscureText: true,
+                                ),
                               ),
                               SizedBox(height: 32),
                               SizedBox(
