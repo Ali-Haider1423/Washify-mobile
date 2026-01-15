@@ -158,6 +158,23 @@ class DatabaseService {
     }
   }
 
+  Future<List<OrderModel>> getSellerReviews(String sellerId) async {
+    DataSnapshot snapshot = await _db.child('orders').get();
+    List<OrderModel> reviews = [];
+    if (snapshot.exists) {
+      Map<dynamic, dynamic> values = snapshot.value as Map;
+      values.forEach((key, value) {
+        OrderModel order = OrderModel.fromMap(value);
+        if (order.sellerId == sellerId && order.review != null && order.review!.isNotEmpty) {
+          reviews.add(order);
+        }
+      });
+    }
+    // Sort by date desc
+    reviews.sort((a, b) => b.date.compareTo(a.date));
+    return reviews;
+  }
+
   // --- Chats ---
   Stream<List<ChatModel>> getChatsStream(String userId) {
     return _db.child('chats').onValue.map((event) {

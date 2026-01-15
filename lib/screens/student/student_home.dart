@@ -17,6 +17,7 @@ import '../../widgets/modern_button.dart';
 import '../../theme.dart';
 import '../auth/login_screen.dart';
 import 'student_profile.dart';
+import '../../widgets/seller_details_dialog.dart';
 
 class StudentHomeScreen extends StatefulWidget {
   @override
@@ -250,10 +251,17 @@ class _SellerListTabState extends State<SellerListTab> {
     );
   }
 
+
+
+// ... (inside _buildSellerCard)
   Widget _buildSellerCard(BuildContext context, UserModel seller) {
     return FadeInSlide(
       delay: 0.1,
       child: ModernCard(
+        onTap: () => showDialog(
+          context: context,
+          builder: (_) => SellerDetailsDialog(seller: seller),
+        ),
         margin: EdgeInsets.only(bottom: 12), // Reduced margin
         padding: EdgeInsets.all(12), // Reduced padding
         child: Column(
