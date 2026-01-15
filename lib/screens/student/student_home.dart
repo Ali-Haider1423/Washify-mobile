@@ -74,6 +74,7 @@ class _SellerListTabState extends State<SellerListTab> {
   List<UserModel> _filteredSellers = [];
   TextEditingController _searchController = TextEditingController();
   bool _loading = true;
+  bool _isSearchVisible = false;
 
   @override
   void initState() {
@@ -137,64 +138,102 @@ class _SellerListTabState extends State<SellerListTab> {
           // Content Layer
           Column(
             children: [
+               // Animated Search Bar
+               AnimatedContainer(
+                 duration: Duration(milliseconds: 300),
+                 curve: Curves.easeInOut,
+                 height: _isSearchVisible ? 80 : 0,
+                 margin: _isSearchVisible ? EdgeInsets.only(top: 120, left: 24, right: 24) : EdgeInsets.zero,
+                 child: _isSearchVisible 
+                   ? Center(
+                       child: ModernCard(
+                         padding: EdgeInsets.symmetric(horizontal: 16),
+                         borderRadius: 16,
+                         child: TextField(
+                           controller: _searchController,
+                           autofocus: true,
+                           decoration: InputDecoration(
+                             hintText: 'Search Sellers by location',
+                             prefixIcon: Icon(Icons.search, color: WashifyColors.primary),
+                             suffixIcon: IconButton(
+                               icon: Icon(Icons.close, color: Colors.grey),
+                               onPressed: () {
+                                 _searchController.clear();
+                                 setState(() => _isSearchVisible = false);
+                               }
+                             ),
+                             border: InputBorder.none,
+                             enabledBorder: InputBorder.none,
+                             focusedBorder: InputBorder.none,
+                             contentPadding: EdgeInsets.symmetric(vertical: 14),
+                           ),
+                         ),
+                       ),
+                     )
+                   : SizedBox.shrink(),
+               ),
+
               Expanded(
                 child: _loading
                     ? Center(child: CircularProgressIndicator())
                     : _filteredSellers.isEmpty
-                        ? Center(child: Padding(padding: EdgeInsets.only(top: 200), child: Text('No sellers found.')))
+                        ? Center(child: Padding(padding: EdgeInsets.only(top: 50), child: Text('No sellers found.')))
                         : ListView.builder(
-                            padding: EdgeInsets.fromLTRB(20, 125, 20, 20), // 35% Overlap
-                            itemCount: _filteredSellers.length + 1, // +1 for Search Bar
+                            padding: EdgeInsets.fromLTRB(20, _isSearchVisible ? 20 : 155, 20, 20), // Starts below text (155)
+                            itemCount: _filteredSellers.length,
                             itemBuilder: (context, index) {
-                              if (index == 0) {
-                                // Search Bar as first item
-                                return Padding(
-                                  padding: const EdgeInsets.only(bottom: 20.0),
-                                  child: ModernCard(
-                                     padding: EdgeInsets.symmetric(horizontal: 16),
-                                     borderRadius: 16,
-                                     child: TextField(
-                                      controller: _searchController,
-                                      decoration: InputDecoration(
-                                        hintText: 'Search for laundry service...',
-                                        prefixIcon: Icon(Icons.search, color: WashifyColors.primary),
-                                        border: InputBorder.none,
-                                        enabledBorder: InputBorder.none,
-                                        focusedBorder: InputBorder.none,
-                                        contentPadding: EdgeInsets.symmetric(vertical: 16),
-                                      ),
-                                     ),
-                                  ),
-                                );
-                              }
-                              return _buildSellerCard(context, _filteredSellers[index - 1]);
+                              return _buildSellerCard(context, _filteredSellers[index]);
                             },
                           ),
               ),
             ],
           ),
 
-          // Profile Button (Top Right)
+          // Header Buttons (Top Right)
           Positioned(
             top: 50,
             right: 20,
-            child: GestureDetector(
-               onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => StudentProfileScreen())),
-               child: Container(
-                 padding: EdgeInsets.all(8),
-                 decoration: BoxDecoration(
-                   color: Colors.white,
-                   shape: BoxShape.circle,
-                   boxShadow: [
-                     BoxShadow(
-                       color: Colors.black.withOpacity(0.2),
-                       blurRadius: 8,
-                       offset: Offset(0, 4),
-                     )
-                   ],
-                 ),
-                 child: Icon(Icons.person, color: WashifyColors.primary, size: 24),
-               ),
+            child: Row(
+              children: [
+                GestureDetector(
+                   onTap: () {
+                     setState(() {
+                       _isSearchVisible = !_isSearchVisible;
+                       if (!_isSearchVisible) _searchController.clear();
+                     });
+                   },
+                   child: Container(
+                     width: 40, height: 40,
+                     decoration: BoxDecoration(
+                       color: Colors.white,
+                       shape: BoxShape.circle,
+                       boxShadow: [
+                         BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 8, offset: Offset(0, 4))
+                       ],
+                     ),
+                     child: Icon(
+                       _isSearchVisible ? Icons.close : Icons.search, 
+                       color: WashifyColors.primary, 
+                       size: 24
+                     ),
+                   ),
+                ),
+                SizedBox(width: 12),
+                GestureDetector(
+                   onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => StudentProfileScreen())),
+                   child: Container(
+                     width: 40, height: 40,
+                     decoration: BoxDecoration(
+                       color: Colors.white,
+                       shape: BoxShape.circle,
+                       boxShadow: [
+                         BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 8, offset: Offset(0, 4))
+                       ],
+                     ),
+                     child: Icon(Icons.person, color: WashifyColors.primary, size: 24),
+                   ),
+                ),
+              ],
             ),
           )
         ],

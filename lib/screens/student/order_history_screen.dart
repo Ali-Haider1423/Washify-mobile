@@ -61,8 +61,8 @@ class OrderHistoryScreen extends StatelessWidget {
                   return FadeInSlide(
                     delay: index * 0.1, // Staggered animation
                     child: ModernCard(
-                      margin: EdgeInsets.only(bottom: 16),
-                      padding: EdgeInsets.all(20),
+                      margin: EdgeInsets.only(bottom: 12),
+                      padding: EdgeInsets.all(16),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -71,47 +71,47 @@ class OrderHistoryScreen extends StatelessWidget {
                             children: [
                               Text('Order ${order.id.split('-').last}', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                               Container(
-                                padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                                padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                                 decoration: BoxDecoration(
                                   color: _getStatusBgColor(order.status),
-                                  borderRadius: BorderRadius.circular(20),
+                                  borderRadius: BorderRadius.circular(12),
                                 ),
                                 child: Text(
                                   order.status,
                                   style: TextStyle(
                                     color: _getStatusTextColor(order.status),
                                     fontWeight: FontWeight.bold,
-                                    fontSize: 12,
+                                    fontSize: 11,
                                   ),
                                 ),
                               )
                             ],
                           ),
-                          SizedBox(height: 16),
+                          SizedBox(height: 12),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text('Ordered On', style: TextStyle(color: Colors.grey, fontSize: 12)),
-                                  SizedBox(height: 4),
-                                  Text(order.date.substring(0, 10), style: TextStyle(fontWeight: FontWeight.bold)),
+                                  Text('Ordered On', style: TextStyle(color: Colors.grey, fontSize: 11)),
+                                  SizedBox(height: 2),
+                                  Text(order.date.substring(0, 10), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
                                 ],
                               ),
                               Column(
                                 crossAxisAlignment: CrossAxisAlignment.end,
                                 children: [
-                                  Text('Service Provider', style: TextStyle(color: Colors.grey, fontSize: 12)),
-                                  SizedBox(height: 4),
-                                  Text(order.sellerName, style: TextStyle(fontWeight: FontWeight.bold)),
+                                  Text('Service Provider', style: TextStyle(color: Colors.grey, fontSize: 11)),
+                                  SizedBox(height: 2),
+                                  Text(order.sellerName, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
                                 ],
                               )
                             ],
                           ),
                           Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 16.0),
-                            child: Divider(color: Colors.grey[100]),
+                            padding: const EdgeInsets.symmetric(vertical: 12.0),
+                            child: Divider(color: Colors.grey[100], height: 1),
                           ),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,

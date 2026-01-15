@@ -35,12 +35,12 @@ class ModernCard extends StatelessWidget {
         boxShadow: [
           // Multi-layered shadow for depth
           BoxShadow(
-            color: Colors.black.withOpacity(0.08), // Increased form 0.04
+            color: Colors.black.withOpacity(0.10), 
             blurRadius: 20,
             offset: Offset(0, 5),
           ),
            BoxShadow(
-            color: Colors.black.withOpacity(0.05), // Increased from 0.02
+            color: Colors.black.withOpacity(0.07),
             blurRadius: 5,
             offset: Offset(0, 2),
           ),

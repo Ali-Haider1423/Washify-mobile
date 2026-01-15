@@ -8,6 +8,8 @@ class ModernButton extends StatelessWidget {
   final VoidCallback onPressed;
   final Color? color;
   final bool isLoading;
+  final double? width;
+  final EdgeInsets padding;
 
   const ModernButton({
     Key? key,
@@ -19,9 +21,6 @@ class ModernButton extends StatelessWidget {
     this.width = double.infinity,
     this.padding = const EdgeInsets.symmetric(vertical: 16),
   }) : super(key: key);
-
-  final double? width;
-  final EdgeInsets padding;
 
   @override
   Widget build(BuildContext context) {

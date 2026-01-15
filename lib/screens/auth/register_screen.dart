@@ -73,7 +73,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       image: DecorationImage(image: AssetImage('assets/images/logo.jpg'), fit: BoxFit.contain),
                       borderRadius: BorderRadius.circular(16),
                       boxShadow: [
-                         BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 20, offset: Offset(0,10))
+                         BoxShadow(color: Colors.black.withOpacity(0.12), blurRadius: 20, offset: Offset(0,10))
                       ]
                     ),
                   ),
