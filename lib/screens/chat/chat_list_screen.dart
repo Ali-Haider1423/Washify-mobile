@@ -10,6 +10,7 @@ import '../../widgets/fade_in_slide.dart';
 import '../../widgets/modern_card.dart';
 import '../../theme.dart';
 import '../student/student_profile.dart';
+import '../seller/seller_profile.dart';
 
 class ChatListScreen extends StatelessWidget {
   @override
@@ -112,7 +113,15 @@ class ChatListScreen extends StatelessWidget {
             top: 50,
             right: 20,
             child: GestureDetector(
-               onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => StudentProfileScreen())),
+               onTap: () async {
+                 final db = context.read<DatabaseService>();
+                 final userModel = await db.getUser(user.uid);
+                 if (userModel != null && userModel.role == 'seller') {
+                   Navigator.push(context, MaterialPageRoute(builder: (_) => SellerProfileScreen()));
+                 } else {
+                   Navigator.push(context, MaterialPageRoute(builder: (_) => StudentProfileScreen()));
+                 }
+               },
                child: Container(
                  padding: EdgeInsets.all(8),
                  decoration: BoxDecoration(
