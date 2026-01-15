@@ -6,6 +6,7 @@ import '../../services/database_service.dart';
 import '../../theme.dart';
 import '../../widgets/gradient_header.dart';
 import '../auth/login_screen.dart';
+import '../../widgets/modern_card.dart';
 
 class StudentProfileScreen extends StatefulWidget {
   @override
@@ -66,14 +67,10 @@ class _StudentProfileScreenState extends State<StudentProfileScreen> {
   }
 
   Widget _buildProfileHeader(UserModel user) {
-    return Container(
+    return ModernCard(
       width: double.infinity,
       padding: EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 15, offset: Offset(0, 5))],
-      ),
+      borderRadius: 24,
       child: Column(
         children: [
            CircleAvatar(
@@ -103,13 +100,9 @@ class _StudentProfileScreenState extends State<StudentProfileScreen> {
         final userData = snapshot.data ?? user;
         String location = userData.area ?? 'Not set';
 
-        return Container(
+        return ModernCard(
           padding: EdgeInsets.all(24),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(24),
-            boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 15, offset: Offset(0, 5))],
-          ),
+          borderRadius: 24,
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [

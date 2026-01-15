@@ -4,6 +4,7 @@ import '../../services/auth_service.dart';
 import '../student/student_home.dart';
 import '../seller/seller_dashboard.dart';
 import '../../theme.dart';
+import '../../widgets/modern_card.dart';
 
 class RegisterScreen extends StatefulWidget {
   @override
@@ -67,69 +68,105 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   child: Container(
                     width: 80,
                     height: 80,
+                    margin: EdgeInsets.only(bottom: 24),
                     decoration: BoxDecoration(
                       image: DecorationImage(image: AssetImage('assets/images/logo.jpg'), fit: BoxFit.contain),
                       borderRadius: BorderRadius.circular(16),
+                      boxShadow: [
+                         BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 20, offset: Offset(0,10))
+                      ]
                     ),
                   ),
                 ),
               ),
-              SizedBox(height: 24),
-              Text('Create Account', textAlign: TextAlign.center, style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: WashifyColors.textDark)),
-              SizedBox(height: 32),
-              
-              TextField(
-                controller: _nameController,
-                decoration: InputDecoration(labelText: 'Full Name', prefixIcon: Icon(Icons.person_outline)),
-              ),
-              SizedBox(height: 16),
-              TextField(
-                controller: _emailController,
-                decoration: InputDecoration(labelText: 'Email', prefixIcon: Icon(Icons.email_outlined)),
-                keyboardType: TextInputType.emailAddress,
-              ),
-              SizedBox(height: 16),
-              TextField(
-                controller: _passwordController,
-                decoration: InputDecoration(labelText: 'Password', prefixIcon: Icon(Icons.lock_outline)),
-                obscureText: true,
-              ),
-              SizedBox(height: 24),
-              
-              Text('I am a:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-              SizedBox(height: 12),
-              Row(
-                children: [
-                  Expanded(
-                    child: _buildRoleSelector('Student', 'student', Icons.school),
-                  ),
-                  SizedBox(width: 16),
-                  Expanded(
-                    child: _buildRoleSelector('Seller', 'seller', Icons.store),
-                  ),
-                ],
-              ),
+              ModernCard(
+                padding: EdgeInsets.all(24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text('Create Account', textAlign: TextAlign.center, style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: WashifyColors.textDark)),
+                    SizedBox(height: 32),
+                    
+                    TextField(
+                      controller: _nameController,
+                      decoration: InputDecoration(
+                        labelText: 'Full Name', 
+                        prefixIcon: Icon(Icons.person_outline),
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+                        filled: true,
+                        fillColor: Colors.grey[50]
+                      ),
+                    ),
+                    SizedBox(height: 16),
+                    TextField(
+                      controller: _emailController,
+                      decoration: InputDecoration(
+                        labelText: 'Email', 
+                        prefixIcon: Icon(Icons.email_outlined),
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+                        filled: true,
+                        fillColor: Colors.grey[50]
+                      ),
+                      keyboardType: TextInputType.emailAddress,
+                    ),
+                    SizedBox(height: 16),
+                    TextField(
+                      controller: _passwordController,
+                      decoration: InputDecoration(
+                        labelText: 'Password', 
+                        prefixIcon: Icon(Icons.lock_outline),
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+                        filled: true,
+                        fillColor: Colors.grey[50]
+                      ),
+                      obscureText: true,
+                    ),
+                    SizedBox(height: 24),
+                    
+                    Text('I am a:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                    SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _buildRoleSelector('Student', 'student', Icons.school),
+                        ),
+                        SizedBox(width: 16),
+                        Expanded(
+                          child: _buildRoleSelector('Seller', 'seller', Icons.store),
+                        ),
+                      ],
+                    ),
 
-              if (_role == 'seller')
-                Padding(
-                  padding: const EdgeInsets.only(top: 24.0),
-                  child: TextField(
-                    controller: _areaController,
-                    decoration: InputDecoration(labelText: 'Service Area (e.g. University Rd)', prefixIcon: Icon(Icons.map_outlined)),
-                  ),
-                ),
-              SizedBox(height: 40),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: _isLoading ? null : _register,
-                  style: ElevatedButton.styleFrom(
-                    padding: EdgeInsets.symmetric(vertical: 16),
-                    backgroundColor: Color(0xFF00B4DB),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                    elevation: 5,
-                  ),
-                  child: _isLoading ? CircularProgressIndicator(color: Colors.white) : Text('Register', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+                    if (_role == 'seller')
+                      Padding(
+                        padding: const EdgeInsets.only(top: 24.0),
+                        child: TextField(
+                          controller: _areaController,
+                          decoration: InputDecoration(
+                            labelText: 'Service Area (e.g. University Rd)', 
+                            prefixIcon: Icon(Icons.map_outlined),
+                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+                            filled: true,
+                            fillColor: Colors.grey[50]
+                          ),
+                        ),
+                      ),
+                    SizedBox(height: 40),
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        onPressed: _isLoading ? null : _register,
+                        style: ElevatedButton.styleFrom(
+                          padding: EdgeInsets.symmetric(vertical: 16),
+                          backgroundColor: Color(0xFF00B4DB),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                          elevation: 5,
+                          shadowColor: Color(0xFF00B4DB).withOpacity(0.4),
+                        ),
+                        child: _isLoading ? CircularProgressIndicator(color: Colors.white) : Text('Register', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],

@@ -9,6 +9,7 @@ import '../seller/seller_dashboard.dart';
 import '../../theme.dart';
 import '../../services/database_service.dart';
 import 'complete_profile_screen.dart';
+import '../../widgets/modern_card.dart';
 
 class LoginScreen extends StatefulWidget {
   @override
@@ -105,77 +106,99 @@ class _LoginScreenState extends State<LoginScreen> {
                   child: Padding(
                     padding: const EdgeInsets.all(24.0),
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Spacer(),
                          Center(
                           child: Container(
                             width: 100,
                             height: 100,
+                            margin: EdgeInsets.only(bottom: 32),
                             decoration: BoxDecoration(
                               image: DecorationImage(
                                  image: AssetImage('assets/images/logo.jpg'),
                                  fit: BoxFit.contain,
                               ),
                               borderRadius: BorderRadius.circular(20),
+                              boxShadow: [
+                                BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 20, offset: Offset(0,10))
+                              ]
                             ),
                           ),
                         ),
-                        SizedBox(height: 32),
-                        Text(
-                          'Welcome Back!',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold, color: WashifyColors.textDark),
-                        ),
-                        SizedBox(height: 8),
-                        Text(
-                          'Sign in to continue',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(color: Colors.grey, fontSize: 16),
-                        ),
-                        SizedBox(height: 48),
-                        TextField(
-                          controller: _emailController,
-                          decoration: InputDecoration(labelText: 'Email', prefixIcon: Icon(Icons.email_outlined)),
-                          keyboardType: TextInputType.emailAddress,
-                        ),
-                        SizedBox(height: 16),
-                        TextField(
-                          controller: _passwordController,
-                          decoration: InputDecoration(labelText: 'Password', prefixIcon: Icon(Icons.lock_outline)),
-                          obscureText: true,
-                        ),
-                        SizedBox(height: 32),
-                        SizedBox(
-                          width: double.infinity,
-                          child: ElevatedButton(
-                            onPressed: _isLoading ? null : _login,
-                            style: ElevatedButton.styleFrom(
-                              padding: EdgeInsets.symmetric(vertical: 16),
-                              backgroundColor: Color(0xFF00B4DB),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                              elevation: 5,
-                              shadowColor: Color(0xFF00B4DB).withOpacity(0.4),
-                            ),
-                            child: _isLoading ? CircularProgressIndicator(color: Colors.white) : Text('Login', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+                        ModernCard(
+                          padding: EdgeInsets.all(24),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Text(
+                                'Welcome Back!',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: WashifyColors.textDark),
+                              ),
+                              SizedBox(height: 8),
+                              Text(
+                                'Sign in to continue',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(color: Colors.grey, fontSize: 14),
+                              ),
+                              SizedBox(height: 32),
+                              TextField(
+                                controller: _emailController,
+                                decoration: InputDecoration(
+                                  labelText: 'Email', 
+                                  prefixIcon: Icon(Icons.email_outlined),
+                                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+                                  filled: true,
+                                  fillColor: Colors.grey[50]
+                                ),
+                                keyboardType: TextInputType.emailAddress,
+                              ),
+                              SizedBox(height: 16),
+                              TextField(
+                                controller: _passwordController,
+                                decoration: InputDecoration(
+                                  labelText: 'Password', 
+                                  prefixIcon: Icon(Icons.lock_outline),
+                                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+                                  filled: true,
+                                  fillColor: Colors.grey[50]
+                                ),
+                                obscureText: true,
+                              ),
+                              SizedBox(height: 32),
+                              SizedBox(
+                                width: double.infinity,
+                                child: ElevatedButton(
+                                  onPressed: _isLoading ? null : _login,
+                                  style: ElevatedButton.styleFrom(
+                                    padding: EdgeInsets.symmetric(vertical: 16),
+                                    backgroundColor: Color(0xFF00B4DB),
+                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                                    elevation: 5,
+                                    shadowColor: Color(0xFF00B4DB).withOpacity(0.4),
+                                  ),
+                                  child: _isLoading ? CircularProgressIndicator(color: Colors.white) : Text('Login', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+                                ),
+                              ),
+                              SizedBox(height: 24),
+                              Row(children: [Expanded(child: Divider()), Padding(padding: EdgeInsets.symmetric(horizontal: 16), child: Text("OR")), Expanded(child: Divider())]),
+                              SizedBox(height: 24),
+                              SizedBox(
+                                width: double.infinity,
+                                child: OutlinedButton.icon(
+                                  onPressed: _isLoading ? null : _handleGoogleSignIn,
+                                  icon: Icon(Icons.g_mobiledata, color: Colors.blue, size: 30), 
+                                  label: Text('Sign in with Google', style: TextStyle(color: Colors.black)),
+                                  style: OutlinedButton.styleFrom(
+                                    padding: EdgeInsets.symmetric(vertical: 16),
+                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                         SizedBox(height: 24),
-                        Row(children: [Expanded(child: Divider()), Padding(padding: EdgeInsets.symmetric(horizontal: 16), child: Text("OR")), Expanded(child: Divider())]),
-                        SizedBox(height: 24),
-                        SizedBox(
-                          width: double.infinity,
-                          child: OutlinedButton.icon(
-                            onPressed: _isLoading ? null : _handleGoogleSignIn,
-                            icon: Icon(Icons.g_mobiledata, color: Colors.blue, size: 30), // Use Icon directly
-                            label: Text('Sign in with Google', style: TextStyle(color: Colors.black)),
-                            style: OutlinedButton.styleFrom(
-                              padding: EdgeInsets.symmetric(vertical: 16),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                            ),
-                          ),
-                        ),
-                        Spacer(),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [

@@ -6,6 +6,7 @@ import '../../services/database_service.dart';
 import '../../theme.dart';
 import '../../widgets/gradient_header.dart';
 import '../auth/login_screen.dart';
+import '../../widgets/modern_card.dart';
 
 class SellerProfileScreen extends StatefulWidget {
   @override
@@ -68,13 +69,9 @@ class _SellerProfileScreenState extends State<SellerProfileScreen> {
   }
 
   Widget _buildProfileHeader(UserModel user) {
-    return Container(
+    return ModernCard(
       padding: EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 15, offset: Offset(0, 5))],
-      ),
+      borderRadius: 24,
       child: Column(
         children: [
            CircleAvatar(
@@ -102,13 +99,9 @@ class _SellerProfileScreenState extends State<SellerProfileScreen> {
       stream: context.read<DatabaseService>().getUserStream(user.id),
       builder: (context, snapshot) {
         double currentPrice = (snapshot.data ?? user).pricePerWash ?? 10.0;
-        return Container(
+        return ModernCard(
           padding: EdgeInsets.all(24),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(24),
-            boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 15, offset: Offset(0, 5))],
-          ),
+          borderRadius: 24,
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -249,13 +242,9 @@ class _SellerProfileScreenState extends State<SellerProfileScreen> {
         int minOrder = userData.minOrderForDiscount ?? 0;
         bool hasDiscount = discount > 0;
 
-        return Container(
+        return ModernCard(
           padding: EdgeInsets.all(24),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(24),
-            boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 15, offset: Offset(0, 5))],
-          ),
+          borderRadius: 24,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
