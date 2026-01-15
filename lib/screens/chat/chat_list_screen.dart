@@ -9,6 +9,7 @@ import '../../widgets/gradient_header.dart';
 import '../../widgets/fade_in_slide.dart';
 import '../../widgets/modern_card.dart';
 import '../../theme.dart';
+import '../student/student_profile.dart';
 
 class ChatListScreen extends StatelessWidget {
   @override
@@ -107,6 +108,28 @@ class ChatListScreen extends StatelessWidget {
               );
             },
           ),
+          Positioned(
+            top: 50,
+            right: 20,
+            child: GestureDetector(
+               onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => StudentProfileScreen())),
+               child: Container(
+                 padding: EdgeInsets.all(8),
+                 decoration: BoxDecoration(
+                   color: Colors.white,
+                   shape: BoxShape.circle,
+                   boxShadow: [
+                     BoxShadow(
+                       color: Colors.black.withOpacity(0.2),
+                       blurRadius: 8,
+                       offset: Offset(0, 4),
+                     )
+                   ],
+                 ),
+                 child: Icon(Icons.person, color: WashifyColors.primary, size: 24),
+               ),
+            ),
+          )
         ],
       ),
     );
