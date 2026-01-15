@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../../services/auth_service.dart';
 import '../../services/database_service.dart';
 import '../../models/user_model.dart';
@@ -8,6 +9,11 @@ import '../../models/order_model.dart';
 import '../chat/chat_list_screen.dart';
 import 'order_history_screen.dart';
 import '../../widgets/gradient_header.dart';
+import '../../widgets/gradient_header.dart';
+import '../../widgets/fade_in_slide.dart';
+import '../../widgets/scale_button.dart';
+import '../../widgets/modern_card.dart';
+import '../../widgets/modern_button.dart';
 import '../../theme.dart';
 import '../auth/login_screen.dart';
 import 'student_profile.dart';
@@ -102,214 +108,191 @@ class _SellerListTabState extends State<SellerListTab> {
 
   @override
   Widget build(BuildContext context) {
-    // Access user for welcome name
     final authUser = context.watch<User?>(); 
 
     return Scaffold(
       backgroundColor: WashifyColors.background,
       body: Stack(
         children: [
-          StreamBuilder<UserModel?>(
-            stream: authUser != null ? context.read<DatabaseService>().getUserStream(authUser.uid) : Stream.value(null),
-            builder: (context, snapshot) {
-              final userModel = snapshot.data;
-              return Column(
-                children: [
-                  GradientHeader(
-                    title: 'Find Laundry', 
-                    subtitle: 'Welcome, ${userModel?.name.split(' ')[0] ?? authUser?.displayName ?? "Student"}',
-                    location: userModel?.area ?? 'Set Location',
-                    height: 190,
-                    bottomPadding: 75, 
-                    titleFontSize: 26, 
-                  ),
-                  Expanded(child: Container()), 
-                ],
-              );
-            }
-          ),
-          
+          // Header Layer
           Positioned(
-            top: 125, // 35% Overlap
-            left: 20,
-            right: 20,
-            child: Container(
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(10), // Radius 10px
-                boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 10, offset: Offset(0, 5))],
-              ),
-              child: TextField(
-                controller: _searchController,
-                decoration: InputDecoration(
-                  hintText: 'Search areas, sellers...',
-                  prefixIcon: Icon(Icons.search, color: Colors.grey),
-                  border: InputBorder.none,
-                  enabledBorder: InputBorder.none,
-                  focusedBorder: InputBorder.none,
-                  contentPadding: EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-                ),
-              ),
-            ),
-          ),
-          
-          Positioned(
-            top: 200, // Starts below search bar
-            left: 0, 
-            right: 0, 
-            bottom: 0,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16),
-                  child: Text(
-                    'Available Sellers',
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: WashifyColors.textDark),
-                  ),
-                ),
-                Expanded(
-                  child: _loading
-                      ? Center(child: CircularProgressIndicator())
-                      : _filteredSellers.isEmpty
-                          ? Center(child: Text('No sellers found.'))
-                          : ListView.builder(
-                              padding: EdgeInsets.symmetric(horizontal: 20, vertical: 0),
-                              itemCount: _filteredSellers.length,
-                              itemBuilder: (context, index) {
-                                return _buildSellerCard(context, _filteredSellers[index]);
-                              },
-                            ),
-                ),
-              ],
+            top: 0,
+            left: 0,
+            right: 0,
+            child: StreamBuilder<UserModel?>(
+              stream: authUser != null ? context.read<DatabaseService>().getUserStream(authUser.uid) : Stream.value(null),
+              builder: (context, snapshot) {
+                final userModel = snapshot.data;
+                return GradientHeader(
+                  title: 'Find Laundry',
+                  subtitle: 'Hello, ${userModel?.name.split(' ')[0] ?? authUser?.displayName ?? "Student"}',
+                  location: userModel?.area ?? 'Set Location',
+                  height: 190,
+                  bottomPadding: 50,
+                );
+              }
             ),
           ),
 
-          // Profile Button (Positioned at Top Right)
+          // Content Layer
+          Column(
+            children: [
+              Expanded(
+                child: _loading
+                    ? Center(child: CircularProgressIndicator())
+                    : _filteredSellers.isEmpty
+                        ? Center(child: Padding(padding: EdgeInsets.only(top: 200), child: Text('No sellers found.')))
+                        : ListView.builder(
+                            padding: EdgeInsets.fromLTRB(20, 125, 20, 20), // 35% Overlap
+                            itemCount: _filteredSellers.length + 1, // +1 for Search Bar
+                            itemBuilder: (context, index) {
+                              if (index == 0) {
+                                // Search Bar as first item
+                                return Padding(
+                                  padding: const EdgeInsets.only(bottom: 20.0),
+                                  child: ModernCard(
+                                     padding: EdgeInsets.symmetric(horizontal: 16),
+                                     borderRadius: 16,
+                                     child: TextField(
+                                      controller: _searchController,
+                                      decoration: InputDecoration(
+                                        hintText: 'Search for laundry service...',
+                                        prefixIcon: Icon(Icons.search, color: WashifyColors.primary),
+                                        border: InputBorder.none,
+                                        enabledBorder: InputBorder.none,
+                                        focusedBorder: InputBorder.none,
+                                        contentPadding: EdgeInsets.symmetric(vertical: 16),
+                                      ),
+                                     ),
+                                  ),
+                                );
+                              }
+                              return _buildSellerCard(context, _filteredSellers[index - 1]);
+                            },
+                          ),
+              ),
+            ],
+          ),
+
+          // Profile Button (Top Right)
           Positioned(
             top: 50,
-            right: 24,
+            right: 20,
             child: GestureDetector(
-              onTap: () {
-                Navigator.push(context, MaterialPageRoute(builder: (_) => StudentProfileScreen()));
-              },
-              child: Container(
-                padding: EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.2),
-                      blurRadius: 8,
-                      offset: Offset(0, 4),
-                    )
-                  ],
-                ),
-                child: Icon(Icons.person, color: Color(0xFF00B4DB), size: 24),
-              ),
+               onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => StudentProfileScreen())),
+               child: Container(
+                 padding: EdgeInsets.all(8),
+                 decoration: BoxDecoration(
+                   color: Colors.white,
+                   shape: BoxShape.circle,
+                   boxShadow: [
+                     BoxShadow(
+                       color: Colors.black.withOpacity(0.2),
+                       blurRadius: 8,
+                       offset: Offset(0, 4),
+                     )
+                   ],
+                 ),
+                 child: Icon(Icons.person, color: WashifyColors.primary, size: 24),
+               ),
             ),
-          ),
+          )
         ],
       ),
     );
   }
 
   Widget _buildSellerCard(BuildContext context, UserModel seller) {
-    return Container(
-      margin: EdgeInsets.only(bottom: 16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 15, offset: Offset(0, 5))],
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(20.0),
+    return FadeInSlide(
+      delay: 0.1,
+      child: ModernCard(
+        margin: EdgeInsets.only(bottom: 12), // Reduced margin
+        padding: EdgeInsets.all(12), // Reduced padding
         child: Column(
           children: [
             Row(
               children: [
                 Container(
-                  width: 60,
-                  height: 60,
+                  width: 50, // Reduced Avatar size
+                  height: 50,
                   decoration: BoxDecoration(
-                    color: Color(0xFF00B4DB),
-                    borderRadius: BorderRadius.circular(16),
+                    color: Color(0xFF00B4DB).withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(12),
                   ),
                   child: Center(
                     child: Text(
-                      seller.name[0].toUpperCase(),
-                      style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold),
+                      seller.name.isNotEmpty ? seller.name[0].toUpperCase() : '?',
+                      style: GoogleFonts.outfit(
+                        fontSize: 20, // Reduced font size
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF00B4DB),
+                      ),
                     ),
                   ),
                 ),
-                SizedBox(width: 16),
+                SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(seller.name, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                      SizedBox(height: 4),
-                      Row(
-                        children: [
-                          Icon(Icons.location_on, size: 14, color: Colors.grey),
-                          SizedBox(width: 4),
-                          Text(seller.area ?? 'No Area', style: TextStyle(color: Colors.grey, fontSize: 13)),
-                        ],
-                      ),
-                      SizedBox(height: 4),
-                      Row(
-                        children: [
-                           Container(
-                             padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                             decoration: BoxDecoration(color: Colors.yellow[100], borderRadius: BorderRadius.circular(6)),
-                             child: Row(
-                               children: [
-                                 Icon(Icons.star, size: 12, color: Colors.orange),
-                                 Text(' ${seller.rating ?? "N/A"}', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.orange[800])),
-                               ],
-                             ),
-                           ),
-                           SizedBox(width: 6),
-                           Text('(${seller.reviews ?? 0} reviews)', style: TextStyle(fontSize: 12, color: Colors.grey)),
-                        ],
-                      )
+                       Row(
+                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                         children: [
+                           Expanded(child: Text(seller.name, style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold))), // Reduced font size
+                           if ((seller.discountPercent ?? 0) > 0)
+                             Container(
+                               padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2), // Compact badge
+                               decoration: BoxDecoration(color: Colors.red[50], borderRadius: BorderRadius.circular(6)),
+                               child: Text('${seller.discountPercent!.toStringAsFixed(0)}% OFF', style: TextStyle(color: Colors.red, fontSize: 10, fontWeight: FontWeight.bold)),
+                             )
+                         ],
+                       ),
+                       SizedBox(height: 2), // Tighter spacing
+                       Row(
+                         children: [
+                           Icon(Icons.location_on, size: 12, color: Colors.grey),
+                           SizedBox(width: 4),
+                           Text((seller.area?.isNotEmpty ?? false) ? seller.area! : "No Area", style: TextStyle(color: Colors.grey, fontSize: 12)),
+                         ],
+                       ),
+                       SizedBox(height: 2), // Tighter spacing
+                        Row(
+                         children: [
+                           Icon(Icons.star, size: 14, color: Colors.amber),
+                           SizedBox(width: 4),
+                           Text((seller.rating ?? 0.0).toStringAsFixed(1), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                           Text(' (${seller.reviews ?? 0})', style: TextStyle(color: Colors.grey, fontSize: 12)),
+                         ],
+                       ),
                     ],
                   ),
-                ),
+                )
+              ],
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12.0), // Reduced divider padding
+              child: Divider(color: Colors.grey[100], height: 1),
+            ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
                 Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Rs. ${seller.pricePerWash?.toStringAsFixed(0) ?? "10"}', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: WashifyColors.primary)),
-                    Text('/wash', style: TextStyle(fontSize: 12, color: Colors.grey)),
-                    if ((seller.discountPercent ?? 0) > 0)
-                      Container(
-                        margin: EdgeInsets.only(top: 4),
-                        padding: EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                        decoration: BoxDecoration(color: Colors.green, borderRadius: BorderRadius.circular(8)),
-                        child: Text(
-                          '${seller.discountPercent!.toStringAsFixed(0)}% OFF',
-                          style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
-                        ),
-                      )
+                    Text("STARTING FROM", style: TextStyle(fontSize: 9, color: Colors.grey, letterSpacing: 1)),
+                    Text("Rs. ${seller.pricePerWash}", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: WashifyColors.textDark)),
                   ],
                 )
               ],
             ),
-            SizedBox(height: 20),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton.icon(
+            SizedBox(height: 12), // Reduced spacing
+            FractionallySizedBox(
+              widthFactor: 0.8,
+              child: ModernButton(
+                text: "Place Order",
+                icon: Icons.checkroom,
+                padding: EdgeInsets.symmetric(vertical: 10), // Slightly reduced button padding
                 onPressed: () => _showOrderModal(context, seller),
-                icon: Icon(Icons.checkroom, size: 20),
-                label: Text('Place Order'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Color(0xFF00B4DB),
-                  foregroundColor: Colors.white,
-                  padding: EdgeInsets.symmetric(vertical: 16),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                  elevation: 0,
-                ),
               ),
             )
           ],
@@ -499,15 +482,10 @@ class _OrderModalState extends State<OrderModal> {
           ),
 
           SizedBox(height: 24),
-          ElevatedButton(
-            onPressed: _submitting ? null : _placeOrder,
-            style: ElevatedButton.styleFrom(
-              padding: EdgeInsets.symmetric(vertical: 16),
-              backgroundColor: Color(0xFF00B4DB), // Matches other buttons
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-              elevation: 0,
-            ),
-            child: _submitting ? CircularProgressIndicator(color: Colors.white) : Text('Confirm Order', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white)),
+          ModernButton(
+            text: 'Confirm Order',
+            isLoading: _submitting,
+            onPressed: _placeOrder,
           )
         ],
       ),

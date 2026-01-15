@@ -6,6 +6,8 @@ import '../../models/user_model.dart';
 import '../../services/database_service.dart';
 import 'chat_screen.dart';
 import '../../widgets/gradient_header.dart';
+import '../../widgets/fade_in_slide.dart';
+import '../../widgets/modern_card.dart';
 import '../../theme.dart';
 
 class ChatListScreen extends StatelessWidget {
@@ -57,50 +59,48 @@ class ChatListScreen extends StatelessWidget {
                   String otherId = chat.participants.firstWhere((p) => p != user.uid, orElse: () => '');
                   String otherName = chat.participantNames[otherId] ?? 'Unknown';
 
-                  return Container(
-                    margin: EdgeInsets.only(bottom: 12),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(16),
-                      boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 10, offset: Offset(0, 5))],
-                    ),
-                    child: ListTile(
-                      contentPadding: EdgeInsets.all(16),
-                      leading: CircleAvatar(
-                        radius: 28,
-                        backgroundColor: Colors.grey[200],
-                        child: Icon(Icons.person, color: Colors.grey),
-                      ),
-                      title: Text(otherName, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-                      subtitle: Row(
-                        children: [
-                          Container(
-                            padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                            decoration: BoxDecoration(color: Colors.grey[100], borderRadius: BorderRadius.circular(4)),
-                            child: Text(chat.orderId.split('-').last, style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold)),
-                          ),
-                          SizedBox(width: 8),
-                          Expanded(child: Text('Tap to view messages', maxLines: 1, overflow: TextOverflow.ellipsis)),
-                        ],
-                      ),
-                      trailing: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(chat.lastUpdated.length > 16 ? chat.lastUpdated.substring(11, 16) : '', style: TextStyle(color: Colors.grey, fontSize: 12)), // Time only
-                        ],
-                      ),
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => ChatScreen(
-                              chat: chat,
-                              currentUserId: user.uid,
-                              otherUserName: otherName,
+                  return FadeInSlide(
+                    delay: index * 0.1,
+                    child: ModernCard(
+                      margin: EdgeInsets.only(bottom: 12),
+                      child: ListTile(
+                        contentPadding: EdgeInsets.all(16),
+                        leading: CircleAvatar(
+                          radius: 28,
+                          backgroundColor: Colors.grey[100],
+                          child: Icon(Icons.person, color: Colors.grey[400]),
+                        ),
+                        title: Text(otherName, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                        subtitle: Row(
+                          children: [
+                            Container(
+                              padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                              decoration: BoxDecoration(color: Colors.grey[100], borderRadius: BorderRadius.circular(4)),
+                              child: Text(chat.orderId.split('-').last, style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold)),
                             ),
-                          ),
-                        );
-                      },
+                            SizedBox(width: 8),
+                            Expanded(child: Text('Tap to view messages', maxLines: 1, overflow: TextOverflow.ellipsis)),
+                          ],
+                        ),
+                        trailing: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(chat.lastUpdated.length > 16 ? chat.lastUpdated.substring(11, 16) : '', style: TextStyle(color: Colors.grey, fontSize: 12)), // Time only
+                          ],
+                        ),
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => ChatScreen(
+                                chat: chat,
+                                currentUserId: user.uid,
+                                otherUserName: otherName,
+                              ),
+                            ),
+                          );
+                        },
+                      ),
                     ),
                   );
                 },

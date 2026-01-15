@@ -5,6 +5,10 @@ import '../../models/order_model.dart';
 import '../../models/user_model.dart';
 import '../../services/database_service.dart';
 import '../../widgets/gradient_header.dart';
+import '../../widgets/fade_in_slide.dart';
+import '../../widgets/scale_button.dart';
+import '../../widgets/modern_card.dart';
+import '../../widgets/modern_button.dart';
 import '../../theme.dart';
 
 class OrderHistoryScreen extends StatelessWidget {
@@ -54,97 +58,103 @@ class OrderHistoryScreen extends StatelessWidget {
                 itemCount: orders.length,
                 itemBuilder: (context, index) {
                   final order = orders[index];
-                  return Container(
-                    margin: EdgeInsets.only(bottom: 16),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(24),
-                      boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 15, offset: Offset(0, 5))],
-                    ),
-                    padding: EdgeInsets.all(20),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text('Order ${order.id.split('-').last}', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-                            Container(
-                              padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                              decoration: BoxDecoration(
-                                color: _getStatusBgColor(order.status),
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              child: Text(
-                                order.status,
-                                style: TextStyle(
-                                  color: _getStatusTextColor(order.status),
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 12,
+                  return FadeInSlide(
+                    delay: index * 0.1, // Staggered animation
+                    child: ModernCard(
+                      margin: EdgeInsets.only(bottom: 16),
+                      padding: EdgeInsets.all(20),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text('Order ${order.id.split('-').last}', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                              Container(
+                                padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                                decoration: BoxDecoration(
+                                  color: _getStatusBgColor(order.status),
+                                  borderRadius: BorderRadius.circular(20),
                                 ),
+                                child: Text(
+                                  order.status,
+                                  style: TextStyle(
+                                    color: _getStatusTextColor(order.status),
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 12,
+                                  ),
+                                ),
+                              )
+                            ],
+                          ),
+                          SizedBox(height: 16),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text('Ordered On', style: TextStyle(color: Colors.grey, fontSize: 12)),
+                                  SizedBox(height: 4),
+                                  Text(order.date.substring(0, 10), style: TextStyle(fontWeight: FontWeight.bold)),
+                                ],
                               ),
-                            )
-                          ],
-                        ),
-                        SizedBox(height: 16),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text('Ordered On', style: TextStyle(color: Colors.grey, fontSize: 12)),
-                                SizedBox(height: 4),
-                                Text(order.date.substring(0, 10), style: TextStyle(fontWeight: FontWeight.bold)),
-                              ],
-                            ),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                Text('Service Provider', style: TextStyle(color: Colors.grey, fontSize: 12)),
-                                SizedBox(height: 4),
-                                Text(order.sellerName, style: TextStyle(fontWeight: FontWeight.bold)),
-                              ],
-                            )
-                          ],
-                        ),
-
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 16.0),
-                          child: Divider(),
-                        ),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text('Total Amount', style: TextStyle(fontSize: 16, color: Colors.grey)),
-                                Text('Rs. ${order.amount.toStringAsFixed(0)}', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: WashifyColors.primary)),
-                              ],
-                            ),
-                            if (order.status == 'Completed')
-                               if (order.rating == null)
-                                 ElevatedButton(
-                                   onPressed: () => _showRateDialog(context, order),
-                                   style: ElevatedButton.styleFrom(
-                                     backgroundColor: WashifyColors.primary,
-                                     foregroundColor: Colors.white,
-                                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                                   ),
-                                   child: Text('Rate Service'),
-                                 )
-                               else
-                                 Row(
-                                   children: [
-                                     Icon(Icons.star, color: Colors.amber, size: 20),
-                                     SizedBox(width: 4),
-                                     Text(order.rating!.toStringAsFixed(1), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-                                   ],
-                                 )
-                          ],
-                        )
-                      ],
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                children: [
+                                  Text('Service Provider', style: TextStyle(color: Colors.grey, fontSize: 12)),
+                                  SizedBox(height: 4),
+                                  Text(order.sellerName, style: TextStyle(fontWeight: FontWeight.bold)),
+                                ],
+                              )
+                            ],
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 16.0),
+                            child: Divider(color: Colors.grey[100]),
+                          ),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text('Total Amount', style: TextStyle(fontSize: 12, color: Colors.grey)),
+                                  Text('Rs. ${order.amount.toStringAsFixed(0)}', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: WashifyColors.primary)),
+                                ],
+                              ),
+                              if (order.status == 'Completed')
+                                 if (order.rating == null)
+                                   ScaleButton(
+                                     onTap: () => _showRateDialog(context, order),
+                                     child: Container(
+                                       padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                                       decoration: BoxDecoration(
+                                         color: WashifyColors.primary,
+                                         borderRadius: BorderRadius.circular(12),
+                                         boxShadow: [
+                                            BoxShadow(
+                                              color: WashifyColors.primary.withOpacity(0.3),
+                                              blurRadius: 8,
+                                              offset: Offset(0, 4)
+                                            )
+                                         ]
+                                       ),
+                                       child: Text('Rate Service', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                                     ),
+                                   )
+                                 else
+                                   Row(
+                                     children: [
+                                       Icon(Icons.star, color: Colors.amber, size: 20),
+                                       SizedBox(width: 4),
+                                       Text(order.rating!.toStringAsFixed(1), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                                     ],
+                                   )
+                            ],
+                          )
+                        ],
+                      ),
                     ),
                   );
                 },
