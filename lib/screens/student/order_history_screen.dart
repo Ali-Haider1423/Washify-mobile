@@ -12,7 +12,14 @@ import '../../widgets/modern_button.dart';
 import '../../theme.dart';
 import 'student_profile.dart';
 
-class OrderHistoryScreen extends StatelessWidget {
+class OrderHistoryScreen extends StatefulWidget {
+  @override
+  _OrderHistoryScreenState createState() => _OrderHistoryScreenState();
+}
+
+class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
+  String _filterStatus = 'All';
+
   @override
   Widget build(BuildContext context) {
     final user = context.watch<User?>();
@@ -47,18 +54,22 @@ class OrderHistoryScreen extends StatelessWidget {
               if (snapshot.connectionState == ConnectionState.waiting) return Center(child: CircularProgressIndicator());
               
               final orders = snapshot.data ?? [];
-              if (orders.isEmpty) {
+              final filteredOrders = _filterStatus == 'All' 
+                  ? orders 
+                  : orders.where((o) => o.status == _filterStatus).toList();
+
+              if (filteredOrders.isEmpty) {
                  return Positioned.fill(
                    top: 150,
-                   child: Center(child: Text('No orders yet.')),
+                   child: Center(child: Text('No ${_filterStatus == 'All' ? '' : _filterStatus} orders found.')),
                  );
               }
 
               return ListView.builder(
                 padding: EdgeInsets.fromLTRB(20, 125, 20, 20), // 35% Overlap
-                itemCount: orders.length,
+                itemCount: filteredOrders.length,
                 itemBuilder: (context, index) {
-                  final order = orders[index];
+                  final order = filteredOrders[index];
                   return FadeInSlide(
                     delay: index * 0.1, // Staggered animation
                     child: ModernCard(
@@ -133,13 +144,13 @@ class OrderHistoryScreen extends StatelessWidget {
                                        decoration: BoxDecoration(
                                          color: WashifyColors.primary,
                                          borderRadius: BorderRadius.circular(12),
-                                         boxShadow: [
+                                          boxShadow: [
                                             BoxShadow(
                                               color: WashifyColors.primary.withOpacity(0.3),
                                               blurRadius: 8,
                                               offset: Offset(0, 4)
                                             )
-                                         ]
+                                          ]
                                        ),
                                        child: Text('Rate Service', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
                                      ),
@@ -162,6 +173,8 @@ class OrderHistoryScreen extends StatelessWidget {
               );
             },
           ),
+          
+          // Profile Button
           Positioned(
             top: 50,
             right: 20,
@@ -183,7 +196,41 @@ class OrderHistoryScreen extends StatelessWidget {
                  child: Icon(Icons.person, color: WashifyColors.primary, size: 24),
                ),
             ),
-          )
+          ),
+
+          // Filter Button
+          Positioned(
+            top: 50,
+            right: 75, // Left of profile button
+            child: PopupMenuButton<String>(
+              color: Colors.white,
+              surfaceTintColor: Colors.white,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              offset: Offset(0, 45), // Push menu down slightly
+              onSelected: (value) => setState(() => _filterStatus = value),
+              itemBuilder: (context) => [
+                PopupMenuItem(value: 'All', child: Text('All Orders')),
+                PopupMenuItem(value: 'Pending', child: Text('Pending')),
+                PopupMenuItem(value: 'In Progress', child: Text('In Progress')),
+                PopupMenuItem(value: 'Completed', child: Text('Completed')),
+              ],
+              child: Container(
+                padding: EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.2),
+                      blurRadius: 8,
+                      offset: Offset(0, 4),
+                    )
+                  ],
+                ),
+                child: Icon(Icons.filter_list, color: WashifyColors.primary, size: 24),
+              ),
+            ),
+          ),
         ],
       ),
     );
