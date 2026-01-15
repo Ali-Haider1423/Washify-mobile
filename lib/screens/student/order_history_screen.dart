@@ -11,6 +11,7 @@ import '../../widgets/modern_card.dart';
 import '../../widgets/modern_button.dart';
 import '../../theme.dart';
 import 'student_profile.dart';
+import '../../widgets/order_details_dialog.dart';
 
 class OrderHistoryScreen extends StatefulWidget {
   @override
@@ -70,9 +71,18 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
                 itemCount: filteredOrders.length,
                 itemBuilder: (context, index) {
                   final order = filteredOrders[index];
+
+
+// ... (existing imports)
+
+// Inside build method -> ModernCard
                   return FadeInSlide(
                     delay: index * 0.1, // Staggered animation
                     child: ModernCard(
+                      onTap: () => showDialog(
+                        context: context, 
+                        builder: (_) => OrderDetailsDialog(order: order, isSeller: false)
+                      ),
                       margin: EdgeInsets.only(bottom: 12),
                       padding: EdgeInsets.all(16),
                       child: Column(

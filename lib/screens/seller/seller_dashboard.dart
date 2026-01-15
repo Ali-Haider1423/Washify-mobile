@@ -15,6 +15,7 @@ import '../../theme.dart';
 import '../auth/login_screen.dart';
 
 import 'seller_profile.dart';
+import '../../widgets/order_details_dialog.dart';
 
 class SellerDashboardScreen extends StatefulWidget {
   @override
@@ -232,10 +233,19 @@ class SellerOrdersTab extends StatelessWidget {
     }
   }
 
+
+
+// ...
+
+// Inside _buildOrderCard
   Widget _buildOrderCard(BuildContext context, OrderModel order) {
     return FadeInSlide(
       delay: 0.1,
       child: ModernCard(
+        onTap: () => showDialog(
+          context: context,
+          builder: (_) => OrderDetailsDialog(order: order, isSeller: true),
+        ),
         margin: EdgeInsets.only(bottom: 24),
         padding: EdgeInsets.all(20),
         child: Column(
