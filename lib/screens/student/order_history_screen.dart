@@ -81,17 +81,30 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text('Order ${order.id.split('-').last}', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                              Expanded(
+                                child: Text(
+                                  'Order ${order.id.split('-').last}', 
+                                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              SizedBox(width: 8),
                               Container(
                                 padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                                 decoration: BoxDecoration(
-                                  color: _getStatusBgColor(order.status),
+                                  color: (order.status == 'Completed' && !order.isStudentConfirmed)
+                                      ? Colors.purple[50]
+                                      : _getStatusBgColor(order.status),
                                   borderRadius: BorderRadius.circular(12),
                                 ),
                                 child: Text(
-                                  order.status,
+                                  (order.status == 'Completed' && !order.isStudentConfirmed)
+                                      ? 'Confirmation Pending'
+                                      : order.status,
                                   style: TextStyle(
-                                    color: _getStatusTextColor(order.status),
+                                    color: (order.status == 'Completed' && !order.isStudentConfirmed)
+                                        ? Colors.purple
+                                        : _getStatusTextColor(order.status),
                                     fontWeight: FontWeight.bold,
                                     fontSize: 11,
                                   ),
@@ -136,7 +149,26 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
                                 ],
                               ),
                               if (order.status == 'Completed')
-                                 if (order.rating == null)
+                                 if (!order.isStudentConfirmed)
+                                   ScaleButton(
+                                     onTap: () => context.read<DatabaseService>().confirmOrderReceipt(order.id),
+                                     child: Container(
+                                       padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                                       decoration: BoxDecoration(
+                                         color: Colors.green, // Distinct color for confirmation
+                                         borderRadius: BorderRadius.circular(12),
+                                          boxShadow: [
+                                            BoxShadow(
+                                              color: Colors.green.withOpacity(0.3),
+                                              blurRadius: 8,
+                                              offset: Offset(0, 4)
+                                            )
+                                          ]
+                                       ),
+                                       child: Text('Confirm Receipt', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                                     ),
+                                   )
+                                 else if (order.rating == null)
                                    ScaleButton(
                                      onTap: () => _showRateDialog(context, order),
                                      child: Container(

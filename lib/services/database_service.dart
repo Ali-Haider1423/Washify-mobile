@@ -118,6 +118,10 @@ class DatabaseService {
     await _db.child('orders/$orderId').update({'status': newStatus});
   }
 
+  Future<void> confirmOrderReceipt(String orderId) async {
+    await _db.child('orders/$orderId').update({'isStudentConfirmed': true});
+  }
+
   Future<void> submitOrderRating(String orderId, String sellerId, double rating, String review) async {
     // 1. Update Order
     await _db.child('orders/$orderId').update({

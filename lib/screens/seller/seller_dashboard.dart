@@ -254,17 +254,27 @@ class SellerOrdersTab extends StatelessWidget {
                   ),
                 ),
                 SizedBox(width: 8),
-                Container(
-                  padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: _getStatusColor(order.status).withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(20),
+                  Container(
+                    padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: (order.status == 'Completed' && !order.isStudentConfirmed) 
+                          ? Colors.purple.withOpacity(0.1) 
+                          : _getStatusColor(order.status).withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      (order.status == 'Completed' && !order.isStudentConfirmed)
+                          ? 'Waiting Confirmation'
+                          : order.status,
+                      style: TextStyle(
+                        color: (order.status == 'Completed' && !order.isStudentConfirmed)
+                          ? Colors.purple
+                          : _getStatusColor(order.status), 
+                        fontWeight: FontWeight.bold, 
+                        fontSize: 12
+                      ),
+                    ),
                   ),
-                  child: Text(
-                    order.status,
-                    style: TextStyle(color: _getStatusColor(order.status), fontWeight: FontWeight.bold, fontSize: 12),
-                  ),
-                ),
               ],
             ),
             Padding(padding: EdgeInsets.symmetric(vertical: 16), child: Divider(height: 1)),

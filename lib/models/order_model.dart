@@ -10,6 +10,7 @@ class OrderModel {
   final String date;
   final double? rating;
   final String? review;
+  final bool isStudentConfirmed; // New field
 
   OrderModel({
     required this.id,
@@ -23,6 +24,7 @@ class OrderModel {
     required this.date,
     this.rating,
     this.review,
+    this.isStudentConfirmed = false,
   });
 
   Map<String, dynamic> toMap() {
@@ -38,6 +40,7 @@ class OrderModel {
       'date': date,
       'rating': rating,
       'review': review,
+      'isStudentConfirmed': isStudentConfirmed,
     };
   }
 
@@ -55,6 +58,7 @@ class OrderModel {
       date: map['date'] ?? '',
       rating: map['rating'] != null ? (map['rating'] as num).toDouble() : null,
       review: map['review'],
+      isStudentConfirmed: map['isStudentConfirmed'] ?? false,
     );
   }
 }
