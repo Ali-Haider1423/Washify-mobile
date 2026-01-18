@@ -17,6 +17,8 @@ import '../auth/login_screen.dart';
 import 'seller_profile.dart';
 import '../../widgets/order_details_dialog.dart';
 
+import 'dart:ui'; // Added for Glassmorphism
+
 class SellerDashboardScreen extends StatefulWidget {
   @override
   _SellerDashboardScreenState createState() => _SellerDashboardScreenState();
@@ -36,43 +38,54 @@ class _SellerDashboardScreenState extends State<SellerDashboardScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      extendBody: true, // Content scrolls behind
       body: _pages[_currentIndex],
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
-          color: Colors.white,
-          boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 10, offset: Offset(0, -2))],
+          color: Colors.transparent,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
+          boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 25, offset: Offset(0, -5))],
         ),
-        child: BottomNavigationBar(
-          currentIndex: _currentIndex,
-          onTap: (index) => setState(() => _currentIndex = index),
-          selectedItemColor: WashifyColors.primary,
-          unselectedItemColor: Colors.grey,
-          showUnselectedLabels: true,
-          type: BottomNavigationBarType.fixed,
-          backgroundColor: Colors.white,
-          elevation: 0,
-          items: [
-            BottomNavigationBarItem(
-              icon: Icon(Icons.dashboard_outlined, shadows: [Shadow(color: Colors.black.withOpacity(0.3), blurRadius: 5, offset: Offset(0, 3))]),
-              activeIcon: Icon(Icons.dashboard, shadows: [Shadow(color: Colors.black.withOpacity(0.3), blurRadius: 5, offset: Offset(0, 3))]),
-              label: 'New'
+        child: ClipRRect(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
+            child: Container(
+              color: Colors.white.withOpacity(0.7),
+              child: BottomNavigationBar(
+                currentIndex: _currentIndex,
+                onTap: (index) => setState(() => _currentIndex = index),
+                selectedItemColor: WashifyColors.primary,
+                unselectedItemColor: Colors.grey,
+                showUnselectedLabels: true,
+                type: BottomNavigationBarType.fixed,
+                backgroundColor: Colors.transparent,
+                elevation: 0,
+                items: [
+                  BottomNavigationBarItem(
+                    icon: Icon(Icons.dashboard_outlined, shadows: [Shadow(color: Colors.black.withOpacity(0.4), blurRadius: 8, offset: Offset(0, 4))]),
+                    activeIcon: Icon(Icons.dashboard, shadows: [Shadow(color: Colors.black.withOpacity(0.4), blurRadius: 8, offset: Offset(0, 4))]),
+                    label: 'New'
+                  ),
+                  BottomNavigationBarItem(
+                    icon: Icon(Icons.local_laundry_service_outlined, shadows: [Shadow(color: Colors.black.withOpacity(0.4), blurRadius: 8, offset: Offset(0, 4))]),
+                    activeIcon: Icon(Icons.local_laundry_service, shadows: [Shadow(color: Colors.black.withOpacity(0.4), blurRadius: 8, offset: Offset(0, 4))]),
+                    label: 'Active'
+                  ),
+                  BottomNavigationBarItem(
+                    icon: Icon(Icons.check_circle_outline, shadows: [Shadow(color: Colors.black.withOpacity(0.4), blurRadius: 8, offset: Offset(0, 4))]),
+                    activeIcon: Icon(Icons.check_circle, shadows: [Shadow(color: Colors.black.withOpacity(0.4), blurRadius: 8, offset: Offset(0, 4))]),
+                    label: 'Completed'
+                  ),
+                  BottomNavigationBarItem(
+                    icon: Icon(Icons.chat_bubble_outline, shadows: [Shadow(color: Colors.black.withOpacity(0.4), blurRadius: 8, offset: Offset(0, 4))]),
+                    activeIcon: Icon(Icons.chat_bubble, shadows: [Shadow(color: Colors.black.withOpacity(0.4), blurRadius: 8, offset: Offset(0, 4))]),
+                    label: 'Chat'
+                  ),
+                ],
+              ),
             ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.local_laundry_service_outlined, shadows: [Shadow(color: Colors.black.withOpacity(0.3), blurRadius: 5, offset: Offset(0, 3))]),
-              activeIcon: Icon(Icons.local_laundry_service, shadows: [Shadow(color: Colors.black.withOpacity(0.3), blurRadius: 5, offset: Offset(0, 3))]),
-              label: 'Active'
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.check_circle_outline, shadows: [Shadow(color: Colors.black.withOpacity(0.3), blurRadius: 5, offset: Offset(0, 3))]),
-              activeIcon: Icon(Icons.check_circle, shadows: [Shadow(color: Colors.black.withOpacity(0.3), blurRadius: 5, offset: Offset(0, 3))]),
-              label: 'Completed'
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.chat_bubble_outline, shadows: [Shadow(color: Colors.black.withOpacity(0.3), blurRadius: 5, offset: Offset(0, 3))]),
-              activeIcon: Icon(Icons.chat_bubble, shadows: [Shadow(color: Colors.black.withOpacity(0.3), blurRadius: 5, offset: Offset(0, 3))]),
-              label: 'Chat'
-            ),
-          ],
+          ),
         ),
       ),
     );

@@ -79,6 +79,7 @@ class _GradientHeaderState extends State<GradientHeader> with SingleTickerProvid
             ),
           ),
           child: SafeArea(
+            bottom: false,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 12.0),
               child: Column(

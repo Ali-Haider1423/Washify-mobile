@@ -29,24 +29,25 @@ class _SellerProfileScreenState extends State<SellerProfileScreen> {
           
           return Stack(
             children: [
-               Column(
-                children: [
-                  GradientHeader(
-                    title: 'My Profile',
-                    subtitle: 'Manage account & settings',
-                    height: 190,
-                    bottomPadding: 50,
-                    onBack: () => Navigator.pop(context),
-                  ),
-                  Expanded(child: Container()),
-                ],
+               // Header Layer
+               Positioned(
+                 top: 0,
+                 left: 0,
+                 right: 0,
+                 child: GradientHeader(
+                   title: 'My Profile',
+                   subtitle: 'Manage account & settings',
+                   height: 190,
+                   bottomPadding: 50,
+                   onBack: () => Navigator.pop(context),
+                 ),
                ),
                
+               // Content Layer
                if (user != null)
                  Positioned.fill(
-                   top: 125,
                    child: SingleChildScrollView(
-                     padding: EdgeInsets.symmetric(horizontal: 24, vertical: 0),
+                     padding: EdgeInsets.fromLTRB(24, 140, 24, 24), // Top padding pushes content down
                      child: Column(
                        children: [
                          _buildProfileHeader(user),
@@ -57,12 +58,32 @@ class _SellerProfileScreenState extends State<SellerProfileScreen> {
                          SizedBox(height: 24),
                          _buildDeliveryCard(context, user),
                          SizedBox(height: 24),
+                         _buildDeliveryTimeCard(context, user),
+                         SizedBox(height: 24),
                          _buildLogoutButton(context),
                          SizedBox(height: 40),
                        ],
                      ),
                    ),
-                 )
+                 ),
+
+                 
+               // Back Button Layer (Topmost to receive touches)
+               Positioned(
+                 top: 0,
+                 left: 0,
+                 child: SafeArea(
+                   child: Padding(
+                     padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 12.0),
+                     child: IconButton(
+                       icon: Icon(Icons.arrow_back, color: Colors.white),
+                       onPressed: () => Navigator.pop(context),
+                       padding: EdgeInsets.zero,
+                       constraints: BoxConstraints(),
+                     ),
+                   ),
+                 ),
+               ),
             ],
           );
         },
@@ -72,6 +93,7 @@ class _SellerProfileScreenState extends State<SellerProfileScreen> {
 
   Widget _buildProfileHeader(UserModel user) {
     return ModernCard(
+      width: double.infinity,
       padding: EdgeInsets.all(24),
       borderRadius: 24,
       child: Column(
@@ -366,16 +388,52 @@ class _SellerProfileScreenState extends State<SellerProfileScreen> {
                     SizedBox(height: 8),
                     InkWell(
                       onTap: () async {
+                         DateTime now = DateTime.now();
+                         DateTime initialDate = _selectedDate ?? now;
+                         if (initialDate.isBefore(now)) {
+                           initialDate = now;
+                         }
+
                          final DateTime? pickedDate = await showDatePicker(
                            context: context,
-                           initialDate: _selectedDate ?? DateTime.now(),
-                           firstDate: DateTime.now(),
-                           lastDate: DateTime.now().add(Duration(days: 365)),
+                           initialDate: initialDate,
+                           firstDate: now,
+                           lastDate: now.add(Duration(days: 365)),
+                           builder: (context, child) {
+                              return Theme(
+                                data: Theme.of(context).copyWith(
+                                  colorScheme: ColorScheme.light(
+                                    primary: WashifyColors.primary,
+                                    onPrimary: Colors.white,
+                                    onSurface: WashifyColors.textDark,
+                                  ),
+                                  textButtonTheme: TextButtonThemeData(
+                                    style: TextButton.styleFrom(foregroundColor: WashifyColors.primary),
+                                  ),
+                                ),
+                                child: child!,
+                              );
+                           },
                          );
                          if (pickedDate != null) {
                            final TimeOfDay? pickedTime = await showTimePicker(
                              context: context,
                              initialTime: _selectedTime ?? TimeOfDay.now(),
+                             builder: (context, child) {
+                                return Theme(
+                                  data: Theme.of(context).copyWith(
+                                    colorScheme: ColorScheme.light(
+                                      primary: WashifyColors.primary,
+                                      onPrimary: Colors.white,
+                                      onSurface: WashifyColors.textDark,
+                                    ),
+                                    textButtonTheme: TextButtonThemeData(
+                                      style: TextButton.styleFrom(foregroundColor: WashifyColors.primary),
+                                    ),
+                                  ),
+                                  child: child!,
+                                );
+                             },
                            );
                            if (pickedTime != null) {
                              setState(() {
@@ -476,22 +534,26 @@ class _SellerProfileScreenState extends State<SellerProfileScreen> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                   Container(
-                     padding: EdgeInsets.all(10),
-                     decoration: BoxDecoration(color: Colors.purple.withOpacity(0.1), borderRadius: BorderRadius.circular(12)),
-                     child: Icon(Icons.local_shipping, color: Colors.purple),
-                   ),
-                   SizedBox(width: 16),
-                   Column(
-                     crossAxisAlignment: CrossAxisAlignment.start,
-                     children: [
-                       Text('Delivery Charge', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: WashifyColors.textDark)),
-                       Text(delivery > 0 ? 'Rs. ${delivery.toStringAsFixed(0)}' : 'Free', style: TextStyle(fontSize: 14, color: Colors.grey[600])),
-                     ],
-                   ),
-                ],
+              Expanded(
+                child: Row(
+                  children: [
+                     Container(
+                       padding: EdgeInsets.all(10),
+                       decoration: BoxDecoration(color: Colors.purple.withOpacity(0.1), borderRadius: BorderRadius.circular(12)),
+                       child: Icon(Icons.local_shipping, color: Colors.purple),
+                     ),
+                     SizedBox(width: 16),
+                     Expanded(
+                       child: Column(
+                         crossAxisAlignment: CrossAxisAlignment.start,
+                         children: [
+                           Text('Delivery Charge', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: WashifyColors.textDark), overflow: TextOverflow.ellipsis),
+                           Text(delivery > 0 ? 'Rs. ${delivery.toStringAsFixed(0)}' : 'Free', style: TextStyle(fontSize: 14, color: Colors.grey[600]), overflow: TextOverflow.ellipsis),
+                         ],
+                       ),
+                     ),
+                  ],
+                ),
               ),
               TextButton(
                 onPressed: () => _showEditDeliveryDialog(context, userData.id, delivery),
@@ -501,6 +563,158 @@ class _SellerProfileScreenState extends State<SellerProfileScreen> {
           ),
         );
       },
+    );
+  }
+
+  Widget _buildDeliveryTimeCard(BuildContext context, UserModel user) {
+    return StreamBuilder<UserModel?>(
+      stream: context.read<DatabaseService>().getUserStream(user.id),
+      builder: (context, snapshot) {
+        final userData = snapshot.data ?? user;
+        String time = userData.deliveryTime ?? 'Not Set';
+
+        return ModernCard(
+          padding: EdgeInsets.all(24),
+          borderRadius: 24,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Row(
+                  children: [
+                     Container(
+                       padding: EdgeInsets.all(10),
+                       decoration: BoxDecoration(color: Colors.teal.withOpacity(0.1), borderRadius: BorderRadius.circular(12)),
+                       child: Icon(Icons.access_time_filled, color: Colors.teal),
+                     ),
+                     SizedBox(width: 16),
+                     Expanded(
+                       child: Column(
+                         crossAxisAlignment: CrossAxisAlignment.start,
+                         children: [
+                           Text('Standard Delivery', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: WashifyColors.textDark), overflow: TextOverflow.ellipsis),
+                           Text(time, style: TextStyle(fontSize: 14, color: Colors.grey[600]), overflow: TextOverflow.ellipsis),
+                         ],
+                       ),
+                     ),
+                  ],
+                ),
+              ),
+              TextButton(
+                onPressed: () => _showEditDeliveryTimeDialog(context, userData.id, time),
+                child: Text('Edit', style: TextStyle(color: WashifyColors.primary)),
+              )
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  void _showEditDeliveryTimeDialog(BuildContext context, String uid, String currentTime) {
+    String selectedTime = currentTime == 'Not Set' ? '2 Days' : currentTime;
+    List<String> options = ['Same Day', '1 Day', '2 Days', '3 Days', '4-5 Days', '1 Week'];
+    if (!options.contains(selectedTime)) selectedTime = options[2];
+
+    showDialog(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setState) {
+          return Dialog(
+            backgroundColor: Colors.white,
+            surfaceTintColor: Colors.transparent,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+            insetPadding: EdgeInsets.all(24),
+            child: Padding(
+              padding: const EdgeInsets.all(24.0),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'Delivery Time',
+                    style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: WashifyColors.textDark),
+                  ),
+                  SizedBox(height: 8),
+                  Text(
+                    'Select your standard turnaround time.',
+                    style: TextStyle(color: Colors.grey, fontSize: 14),
+                    textAlign: TextAlign.center,
+                  ),
+                  SizedBox(height: 24),
+                  Container(
+                    padding: EdgeInsets.symmetric(horizontal: 16),
+                    decoration: BoxDecoration(
+                      color: Colors.grey[50],
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: Colors.grey[200]!),
+                    ),
+                    child: DropdownButtonHideUnderline(
+                      child: DropdownButton<String>(
+                        value: selectedTime,
+                        isExpanded: true,
+                        dropdownColor: Colors.white,
+                        borderRadius: BorderRadius.circular(16),
+                        icon: Icon(Icons.keyboard_arrow_down_rounded, color: WashifyColors.primary),
+                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: WashifyColors.textDark),
+                        items: options.map((String value) {
+                          return DropdownMenuItem<String>(
+                            value: value,
+                            child: Text(value),
+                          );
+                        }).toList(),
+                        onChanged: (newValue) {
+                          setState(() {
+                            selectedTime = newValue!;
+                          });
+                        },
+                      ),
+                    ),
+                  ),
+                  SizedBox(height: 32),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextButton(
+                          onPressed: () => Navigator.pop(context),
+                          style: TextButton.styleFrom(
+                             padding: EdgeInsets.symmetric(vertical: 16),
+                             foregroundColor: Colors.grey[600],
+                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                          ),
+                          child: Text('Cancel', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                        ),
+                      ),
+                      SizedBox(width: 12),
+                      Expanded(
+                        child: Container(
+                          decoration: BoxDecoration(
+                            gradient: WashifyColors.primaryGradient,
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: ElevatedButton(
+                            onPressed: () async {
+                              await context.read<DatabaseService>().updateDeliveryTime(uid, selectedTime);
+                              Navigator.pop(context);
+                            },
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.transparent,
+                              shadowColor: Colors.transparent,
+                              foregroundColor: Colors.white,
+                              padding: EdgeInsets.symmetric(vertical: 16),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                            ),
+                            child: Text('Save', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                          ),
+                        ),
+                      ),
+                    ],
+                  )
+                ],
+              ),
+            ),
+          );
+        }
+      ),
     );
   }
 

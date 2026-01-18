@@ -19,6 +19,8 @@ import '../auth/login_screen.dart';
 import 'student_profile.dart';
 import '../../widgets/seller_details_dialog.dart';
 
+import 'dart:ui'; // Added for Glassmorphism
+
 class StudentHomeScreen extends StatefulWidget {
   @override
   _StudentHomeScreenState createState() => _StudentHomeScreenState();
@@ -36,37 +38,48 @@ class _StudentHomeScreenState extends State<StudentHomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      extendBody: true, // Content scrolls behind nav bar
       body: _pages[_currentIndex],
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-          boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 20, offset: Offset(0, -5))],
+          color: Colors.transparent, // Container transparent
+          borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
+          boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 25, offset: Offset(0, -5))],
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-          child: BottomNavigationBar(
-            currentIndex: _currentIndex,
-            onTap: (index) => setState(() => _currentIndex = index),
-            backgroundColor: Colors.white,
-            selectedItemColor: Color(0xFF00B4DB),
-            unselectedItemColor: Colors.grey[400],
-            showUnselectedLabels: true,
-            type: BottomNavigationBarType.fixed,
-            items: [
-              BottomNavigationBarItem(
-                icon: Icon(Icons.home_rounded, shadows: [Shadow(color: Colors.black.withOpacity(0.3), blurRadius: 5, offset: Offset(0, 3))]),
-                label: 'Home'
+          borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
+            child: Container(
+              color: Colors.white.withOpacity(0.7), // 70% opacity (30% transparency)
+              child: BottomNavigationBar(
+                currentIndex: _currentIndex,
+                onTap: (index) => setState(() => _currentIndex = index),
+                backgroundColor: Colors.transparent, // Transparent to show blur
+                selectedItemColor: WashifyColors.primary,
+                unselectedItemColor: Colors.grey,
+                showUnselectedLabels: true,
+                type: BottomNavigationBarType.fixed,
+                elevation: 0,
+                items: [
+                  BottomNavigationBarItem(
+                    icon: Icon(Icons.home_outlined, shadows: [Shadow(color: Colors.black.withOpacity(0.5), blurRadius: 10, offset: Offset(0, 5))]),
+                    activeIcon: Icon(Icons.home, shadows: [Shadow(color: Colors.black.withOpacity(0.5), blurRadius: 10, offset: Offset(0, 5))]),
+                    label: 'Home'
+                  ),
+                  BottomNavigationBarItem(
+                    icon: Icon(Icons.inventory_2_outlined, shadows: [Shadow(color: Colors.black.withOpacity(0.5), blurRadius: 10, offset: Offset(0, 5))]),
+                    activeIcon: Icon(Icons.inventory_2, shadows: [Shadow(color: Colors.black.withOpacity(0.5), blurRadius: 10, offset: Offset(0, 5))]),
+                    label: 'Orders'
+                  ),
+                  BottomNavigationBarItem(
+                    icon: Icon(Icons.chat_bubble_outline, shadows: [Shadow(color: Colors.black.withOpacity(0.5), blurRadius: 10, offset: Offset(0, 5))]),
+                    activeIcon: Icon(Icons.chat_bubble, shadows: [Shadow(color: Colors.black.withOpacity(0.5), blurRadius: 10, offset: Offset(0, 5))]),
+                    label: 'Chats'
+                  ),
+                ],
               ),
-              BottomNavigationBarItem(
-                icon: Icon(Icons.inventory_2_rounded, shadows: [Shadow(color: Colors.black.withOpacity(0.3), blurRadius: 5, offset: Offset(0, 3))]),
-                label: 'Orders'
-              ),
-              BottomNavigationBarItem(
-                icon: Icon(Icons.chat_bubble_rounded, shadows: [Shadow(color: Colors.black.withOpacity(0.3), blurRadius: 5, offset: Offset(0, 3))]),
-                label: 'Chats'
-              ),
-            ],
+            ),
           ),
         ),
       ),
@@ -316,6 +329,16 @@ class _SellerListTabState extends State<SellerListTab> {
                            Text(' (${seller.reviews ?? 0})', style: TextStyle(color: Colors.grey, fontSize: 12)),
                          ],
                        ),
+                       if (seller.deliveryTime != null) ...[
+                          SizedBox(height: 2),
+                          Row(
+                            children: [
+                              Icon(Icons.access_time_filled, size: 12, color: Colors.teal),
+                              SizedBox(width: 4),
+                              Text(seller.deliveryTime!, style: TextStyle(fontSize: 12, color: Colors.teal, fontWeight: FontWeight.w500)),
+                            ],
+                          )
+                       ]
                     ],
                   ),
                 )
@@ -582,8 +605,8 @@ class _OrderModalState extends State<OrderModal> {
                   title: Text('Start Delivery Service', style: TextStyle(fontWeight: FontWeight.bold)),
                   subtitle: Text(
                     widget.seller.deliveryCharges != null && widget.seller.deliveryCharges! > 0 
-                     ? 'pickup and drop-off (+ Rs. ${widget.seller.deliveryCharges!.toStringAsFixed(0)})'
-                     : 'pickup and drop-off (Free)',
+                     ? 'pickup and drop-off (+ Rs. ${widget.seller.deliveryCharges!.toStringAsFixed(0)})\nEst. Time: ${widget.seller.deliveryTime ?? "Standard"}'
+                     : 'pickup and drop-off (Free)\nEst. Time: ${widget.seller.deliveryTime ?? "Standard"}',
                     style: TextStyle(color: _isDelivery ? WashifyColors.primary : Colors.grey, fontSize: 12)
                   ),
                   secondary: Icon(Icons.local_shipping, color: _isDelivery ? WashifyColors.primary : Colors.grey),

@@ -29,24 +29,25 @@ class _StudentProfileScreenState extends State<StudentProfileScreen> {
           
           return Stack(
             children: [
-               Column(
-                children: [
-                  GradientHeader(
-                    title: 'My Profile',
-                    subtitle: 'Manage account & settings',
-                    height: 190,
-                    bottomPadding: 50,
-                    onBack: () => Navigator.pop(context),
-                  ),
-                  Expanded(child: Container()),
-                ],
+               // Header Layer
+               Positioned(
+                 top: 0,
+                 left: 0,
+                 right: 0,
+                 child: GradientHeader(
+                   title: 'My Profile',
+                   subtitle: 'Manage account & settings',
+                   height: 190,
+                   bottomPadding: 50,
+                   onBack: () => Navigator.pop(context),
+                 ),
                ),
                
+               // Content Layer
                if (user != null)
                  Positioned.fill(
-                   top: 125,
                    child: SingleChildScrollView(
-                     padding: EdgeInsets.symmetric(horizontal: 24, vertical: 0),
+                     padding: EdgeInsets.fromLTRB(24, 140, 24, 24),
                      child: Column(
                        children: [
                          _buildProfileHeader(user),
@@ -58,7 +59,24 @@ class _StudentProfileScreenState extends State<StudentProfileScreen> {
                        ],
                      ),
                    ),
-                 )
+                 ),
+
+               // Back Button Layer (Topmost to receive touches)
+               Positioned(
+                 top: 0,
+                 left: 0,
+                 child: SafeArea(
+                   child: Padding(
+                     padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 12.0),
+                     child: IconButton(
+                       icon: Icon(Icons.arrow_back, color: Colors.white),
+                       onPressed: () => Navigator.pop(context),
+                       padding: EdgeInsets.zero,
+                       constraints: BoxConstraints(),
+                     ),
+                   ),
+                 ),
+               ),
             ],
           );
         },

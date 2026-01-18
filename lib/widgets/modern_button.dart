@@ -10,6 +10,8 @@ class ModernButton extends StatelessWidget {
   final bool isLoading;
   final double? width;
   final EdgeInsets padding;
+  final double textSize;
+  final double iconSize;
 
   const ModernButton({
     Key? key,
@@ -20,6 +22,8 @@ class ModernButton extends StatelessWidget {
     this.isLoading = false,
     this.width = double.infinity,
     this.padding = const EdgeInsets.symmetric(vertical: 16),
+    this.textSize = 16,
+    this.iconSize = 20,
   }) : super(key: key);
 
   @override
@@ -50,7 +54,7 @@ class ModernButton extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 if (icon != null) ...[
-                  Icon(icon, color: Colors.white, size: 20),
+                  Icon(icon, color: Colors.white, size: iconSize),
                   SizedBox(width: 8),
                 ],
                 Text(
@@ -58,7 +62,7 @@ class ModernButton extends StatelessWidget {
                   style: TextStyle(
                     color: Colors.white, 
                     fontWeight: FontWeight.bold,
-                    fontSize: 16,
+                    fontSize: textSize,
                   )
                 ),
               ],

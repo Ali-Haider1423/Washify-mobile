@@ -11,6 +11,7 @@ class UserModel {
   final int? minOrderForDiscount;
   final String? discountExpiry; // ISO8601 String
   final double? deliveryCharges; // New: Delivery Cost
+  final String? deliveryTime; // New: Standard Delivery Time (e.g. "2 Days")
 
   UserModel({
     required this.id,
@@ -25,6 +26,7 @@ class UserModel {
     this.minOrderForDiscount,
     this.discountExpiry,
     this.deliveryCharges,
+    this.deliveryTime,
   });
 
   factory UserModel.fromMap(Map<dynamic, dynamic> data) {
@@ -41,6 +43,7 @@ class UserModel {
       minOrderForDiscount: data['minOrderForDiscount'] != null ? (data['minOrderForDiscount'] as num).toInt() : null,
       discountExpiry: data['discountExpiry'],
       deliveryCharges: data['deliveryCharges'] != null ? (data['deliveryCharges'] as num).toDouble() : null,
+      deliveryTime: data['deliveryTime'],
     );
   }
 
@@ -58,6 +61,7 @@ class UserModel {
       'minOrderForDiscount': minOrderForDiscount,
       'discountExpiry': discountExpiry,
       'deliveryCharges': deliveryCharges,
+      'deliveryTime': deliveryTime,
     };
   }
 }
