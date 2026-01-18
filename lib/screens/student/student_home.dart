@@ -63,18 +63,18 @@ class _StudentHomeScreenState extends State<StudentHomeScreen> {
                 elevation: 0,
                 items: [
                   BottomNavigationBarItem(
-                    icon: Icon(Icons.home_outlined, shadows: [Shadow(color: Colors.black.withOpacity(0.5), blurRadius: 10, offset: Offset(0, 5))]),
-                    activeIcon: Icon(Icons.home, shadows: [Shadow(color: Colors.black.withOpacity(0.5), blurRadius: 10, offset: Offset(0, 5))]),
+                    icon: Icon(Icons.home_outlined, shadows: [Shadow(color: Colors.black.withOpacity(0.6), blurRadius: 12, offset: Offset(0, 6))]),
+                    activeIcon: Icon(Icons.home, shadows: [Shadow(color: Colors.black.withOpacity(0.6), blurRadius: 12, offset: Offset(0, 6))]),
                     label: 'Home'
                   ),
                   BottomNavigationBarItem(
-                    icon: Icon(Icons.inventory_2_outlined, shadows: [Shadow(color: Colors.black.withOpacity(0.5), blurRadius: 10, offset: Offset(0, 5))]),
-                    activeIcon: Icon(Icons.inventory_2, shadows: [Shadow(color: Colors.black.withOpacity(0.5), blurRadius: 10, offset: Offset(0, 5))]),
+                    icon: Icon(Icons.inventory_2_outlined, shadows: [Shadow(color: Colors.black.withOpacity(0.6), blurRadius: 12, offset: Offset(0, 6))]),
+                    activeIcon: Icon(Icons.inventory_2, shadows: [Shadow(color: Colors.black.withOpacity(0.6), blurRadius: 12, offset: Offset(0, 6))]),
                     label: 'Orders'
                   ),
                   BottomNavigationBarItem(
-                    icon: Icon(Icons.chat_bubble_outline, shadows: [Shadow(color: Colors.black.withOpacity(0.5), blurRadius: 10, offset: Offset(0, 5))]),
-                    activeIcon: Icon(Icons.chat_bubble, shadows: [Shadow(color: Colors.black.withOpacity(0.5), blurRadius: 10, offset: Offset(0, 5))]),
+                    icon: Icon(Icons.chat_bubble_outline, shadows: [Shadow(color: Colors.black.withOpacity(0.6), blurRadius: 12, offset: Offset(0, 6))]),
+                    activeIcon: Icon(Icons.chat_bubble, shadows: [Shadow(color: Colors.black.withOpacity(0.6), blurRadius: 12, offset: Offset(0, 6))]),
                     label: 'Chats'
                   ),
                 ],
@@ -434,11 +434,24 @@ class OrderModal extends StatefulWidget {
 }
 
 class _OrderModalState extends State<OrderModal> {
-  int _quantity = 1;
-  bool _isDelivery = false; // New State
+  // Quantities for each item
+  Map<String, int> _quantities = {
+    'Shirt': 0,
+    'Pant': 0,
+    'Eastern': 0,
+  };
+  
+  bool _isDelivery = false;
   bool _submitting = false;
 
   void _placeOrder() async {
+    // Validate at least one item
+    int totalItems = _quantities.values.fold(0, (sum, val) => sum + val);
+    if (totalItems == 0) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Please select at least one item.')));
+      return;
+    }
+
     setState(() => _submitting = true);
     try {
       final authService = context.read<AuthService>();
@@ -447,13 +460,28 @@ class _OrderModalState extends State<OrderModal> {
 
       if (currentUser == null) return;
 
-      double price = widget.seller.pricePerWash ?? 10.0;
+      // Get Prices
+      Map<String, double> itemPrices = widget.seller.itemPrices ?? {
+         'Shirt': widget.seller.pricePerWash ?? 10,
+         'Pant': widget.seller.pricePerWash ?? 10,
+         'Eastern': widget.seller.pricePerWash ?? 10,
+      };
+
+      // Calculate Subtotal
+      double subtotal = 0;
+      List<OrderItem> orderItems = [];
+      _quantities.forEach((key, qty) {
+        if (qty > 0) {
+          double price = itemPrices[key] ?? (widget.seller.pricePerWash ?? 10);
+          subtotal += (qty * price);
+          orderItems.add(OrderItem(name: key, quantity: qty));
+        }
+      });
+
+      // Discount Logic
       double discountPercent = widget.seller.discountPercent ?? 0;
       int minOrder = widget.seller.minOrderForDiscount ?? 0;
-      double deliveryCharge = widget.seller.deliveryCharges ?? 0.0;
       
-      // Check expiry
-      // ... (existing expiry check logic)
       bool isExpired = false;
         if (widget.seller.discountExpiry != null) {
         final expiry = DateTime.tryParse(widget.seller.discountExpiry!);
@@ -462,11 +490,10 @@ class _OrderModalState extends State<OrderModal> {
         }
       }
 
-      bool isDiscountApplied = !isExpired && discountPercent > 0 && _quantity >= minOrder;
-      double subtotal = _quantity * price;
+      bool isDiscountApplied = !isExpired && discountPercent > 0 && totalItems >= minOrder;
       double discountAmount = isDiscountApplied ? (subtotal * discountPercent / 100) : 0;
       
-      // Calculate Total
+      double deliveryCharge = widget.seller.deliveryCharges ?? 0.0;
       double total = subtotal - discountAmount;
       if (_isDelivery) {
         total += deliveryCharge;
@@ -479,7 +506,7 @@ class _OrderModalState extends State<OrderModal> {
         sellerId: widget.seller.id,
         sellerName: widget.seller.name,
         status: 'Pending',
-        items: [OrderItem(name: 'Wash Items', quantity: _quantity)],
+        items: orderItems,
         amount: total,
         originalAmount: isDiscountApplied ? (subtotal + (_isDelivery ? deliveryCharge : 0)) : null,
         isDelivery: _isDelivery,
@@ -490,7 +517,6 @@ class _OrderModalState extends State<OrderModal> {
       await dbService.placeOrder(order);
       Navigator.pop(context);
       
-      // Navigate to Orders Tab (index 1)
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Order Placed!')));
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Failed: $e')));
@@ -501,14 +527,31 @@ class _OrderModalState extends State<OrderModal> {
 
   @override
   Widget build(BuildContext context) {
-    double price = widget.seller.pricePerWash ?? 10.0;
+    // Prices
+    Map<String, double> itemPrices = widget.seller.itemPrices ?? {
+       'Shirt': widget.seller.pricePerWash ?? 10,
+       'Pant': widget.seller.pricePerWash ?? 10,
+       'Eastern': widget.seller.pricePerWash ?? 10,
+    };
+
+    // Totals Calculation
+    double subtotal = 0;
+    int totalCount = 0;
+    _quantities.forEach((key, qty) {
+       double price = itemPrices[key] ?? (widget.seller.pricePerWash ?? 10);
+       subtotal += (qty * price);
+       totalCount += qty;
+    });
+
     double discountPercent = widget.seller.discountPercent ?? 0;
     int minOrder = widget.seller.minOrderForDiscount ?? 0;
+    bool isDiscountApplied = discountPercent > 0 && totalCount >= minOrder;
     
-    bool isDiscountApplied = discountPercent > 0 && _quantity >= minOrder;
-    double subtotal = _quantity * price;
     double discountAmount = isDiscountApplied ? (subtotal * discountPercent / 100) : 0;
     double total = subtotal - discountAmount;
+    if (_isDelivery) {
+      total += (widget.seller.deliveryCharges ?? 0);
+    }
 
     return Padding(
       padding: EdgeInsets.only(
@@ -529,58 +572,22 @@ class _OrderModalState extends State<OrderModal> {
                 ],
               ),
               SizedBox(height: 24),
-              Text('Service Provider', style: TextStyle(color: Colors.grey)),
-              SizedBox(height: 4),
-              Text(widget.seller.name, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-              SizedBox(height: 24),
+              Text('Select Items', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: WashifyColors.textDark)),
+              SizedBox(height: 16),
               
-              Text('Number of Suits', style: TextStyle(fontSize: 16)),
+              _buildItemRow('Shirt', itemPrices['Shirt'] ?? 0),
               SizedBox(height: 12),
-              Container(
-                padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                decoration: BoxDecoration(
-                  color: Colors.grey[50],
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: Colors.grey[200]!),
-                ),
-                child: Row(
-                  children: [
-                    Icon(Icons.checkroom, color: Colors.grey),
-                    SizedBox(width: 16),
-                    Text('$_quantity', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                    Spacer(),
-                    Container(
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(12),
-                        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 5)],
-                      ),
-                      child: Row(
-                        children: [
-                          IconButton(
-                            onPressed: () => setState(() { if(_quantity > 1) _quantity--; }), 
-                            icon: Icon(Icons.remove, size: 20, color: Colors.grey[700]),
-                            constraints: BoxConstraints(minWidth: 40, minHeight: 40),
-                          ),
-                          Container(width: 1, height: 20, color: Colors.grey[200]),
-                          IconButton(
-                            onPressed: () => setState(() => _quantity++), 
-                            icon: Icon(Icons.add, size: 20, color: WashifyColors.primary),
-                            constraints: BoxConstraints(minWidth: 40, minHeight: 40),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              _buildItemRow('Pant', itemPrices['Pant'] ?? 0), // Keeping consistent key 'Pant'
+              SizedBox(height: 12),
+              _buildItemRow('Eastern', itemPrices['Eastern'] ?? 0),
+
               if (discountPercent > 0)
                  Padding(
-                   padding: const EdgeInsets.only(top: 8.0),
+                   padding: const EdgeInsets.only(top: 16.0),
                    child: Text(
                      isDiscountApplied 
                        ? 'Discount Applied: ${discountPercent.toStringAsFixed(0)}% OFF' 
-                       : 'Order $minOrder+ suits to get ${discountPercent.toStringAsFixed(0)}% OFF',
+                       : 'Order $minOrder+ items to get ${discountPercent.toStringAsFixed(0)}% OFF',
                      style: TextStyle(
                        color: isDiscountApplied ? Colors.green : Colors.orange,
                        fontSize: 12, 
@@ -621,25 +628,44 @@ class _OrderModalState extends State<OrderModal> {
                   color: WashifyColors.background,
                   borderRadius: BorderRadius.circular(16),
                 ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                child: Column(
                   children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text('Price per suit', style: TextStyle(color: Colors.grey[600])),
-                        Text('Total', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: WashifyColors.primary)),
+                        Text('Subtotal', style: TextStyle(color: Colors.grey[600])),
+                        Text('Rs. ${subtotal.toStringAsFixed(0)}', style: TextStyle(fontWeight: FontWeight.bold)),
                       ],
                     ),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
+                    if (isDiscountApplied)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8.0),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text('Discount', style: TextStyle(color: Colors.green)),
+                            Text('- Rs. ${discountAmount.toStringAsFixed(0)}', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.green)),
+                          ],
+                        ),
+                      ),
+                    if (_isDelivery)
+                      Padding(
+                         padding: const EdgeInsets.only(top: 8.0),
+                         child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text('Delivery', style: TextStyle(color: Colors.grey[600])),
+                              Text('Rs. ${(widget.seller.deliveryCharges ?? 0).toStringAsFixed(0)}', style: TextStyle(fontWeight: FontWeight.bold)),
+                            ],
+                         ),
+                      ),
+                    SizedBox(height: 12),
+                    Divider(),
+                    SizedBox(height: 8),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text('Rs. ${price.toStringAsFixed(0)}', style: TextStyle(fontWeight: FontWeight.bold)),
-                        if (isDiscountApplied)
-                          Text(
-                            'Rs. ${subtotal.toStringAsFixed(0)}',
-                            style: TextStyle(fontSize: 14, decoration: TextDecoration.lineThrough, color: Colors.grey),
-                          ),
+                        Text('Total', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: WashifyColors.primary)),
                         Text('Rs. ${total.toStringAsFixed(0)}', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: WashifyColors.primary)),
                       ],
                     ),
@@ -656,6 +682,66 @@ class _OrderModalState extends State<OrderModal> {
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildItemRow(String key, double price) {
+    int qty = _quantities[key] ?? 0;
+    
+    // Display Label map
+    Map<String, String> labels = {
+      'Shirt': 'Shirt',
+      'Pant': 'Pant/Trouser',
+      'Eastern': 'Eastern Wear',
+    };
+
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: BoxDecoration(
+        color: Colors.grey[50], // Light background
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(labels[key] ?? key, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                Text('Rs. ${price.toStringAsFixed(0)}', style: TextStyle(color: Colors.grey[600], fontSize: 14)),
+              ],
+            ),
+          ),
+          Container(
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(12),
+              boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 5)],
+            ),
+            child: Row(
+              children: [
+                IconButton(
+                  onPressed: () => setState(() { if(qty > 0) _quantities[key] = qty - 1; }), 
+                  icon: Icon(Icons.remove, size: 20, color: Colors.grey[700]),
+                  constraints: BoxConstraints(minWidth: 40, minHeight: 40),
+                ),
+                Container(width: 1, height: 20, color: Colors.grey[200]),
+                Container(
+                  width: 30, 
+                  alignment: Alignment.center,
+                  child: Text('$qty', style: TextStyle(fontWeight: FontWeight.bold))
+                ),
+                Container(width: 1, height: 20, color: Colors.grey[200]),
+                IconButton(
+                  onPressed: () => setState(() => _quantities[key] = qty + 1), 
+                  icon: Icon(Icons.add, size: 20, color: WashifyColors.primary),
+                  constraints: BoxConstraints(minWidth: 40, minHeight: 40),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

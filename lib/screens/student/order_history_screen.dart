@@ -92,10 +92,20 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Expanded(
-                                child: Text(
-                                  'Order ${order.id.split('-').last}', 
-                                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-                                  overflow: TextOverflow.ellipsis,
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Order ${order.id.split('-').last}', 
+                                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                    Text(
+                                      _getItemSummary(order.items),
+                                      style: TextStyle(fontSize: 12, color: Colors.grey),
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ],
                                 ),
                               ),
                               SizedBox(width: 8),
@@ -374,5 +384,14 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
       case 'Completed': return Colors.green[800]!;
       default: return Colors.grey[800]!;
     }
+  }
+
+  String _getItemSummary(List<OrderItem> items) {
+    if (items.isEmpty) return 'No Items';
+    List<String> parts = [];
+    for (var item in items) {
+      parts.add('${item.quantity}x ${item.name}');
+    }
+    return parts.join(', ');
   }
 }

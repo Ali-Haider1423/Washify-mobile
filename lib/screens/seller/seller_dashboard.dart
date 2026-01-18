@@ -246,6 +246,15 @@ class SellerOrdersTab extends StatelessWidget {
     }
   }
 
+  String _getItemSummary(List<OrderItem> items) {
+    if (items.isEmpty) return 'No Items';
+    List<String> parts = [];
+    for (var item in items) {
+      parts.add('${item.quantity}x ${item.name}');
+    }
+    return parts.join(', ');
+  }
+
 
 
 // ...
@@ -272,7 +281,7 @@ class SellerOrdersTab extends StatelessWidget {
                     children: [
                       Text('Order #${order.id.split('-').last}', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                       SizedBox(height: 4),
-                      Text('${order.items.length} Items • ${order.date.substring(0, 10)}', style: TextStyle(color: Colors.grey, fontSize: 12)),
+                      Text('${_getItemSummary(order.items)} • ${order.date.substring(0, 10)}', style: TextStyle(color: Colors.grey, fontSize: 12)),
                     ],
                   ),
                 ),

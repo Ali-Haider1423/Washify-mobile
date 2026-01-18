@@ -12,6 +12,7 @@ class UserModel {
   final String? discountExpiry; // ISO8601 String
   final double? deliveryCharges; // New: Delivery Cost
   final String? deliveryTime; // New: Standard Delivery Time (e.g. "2 Days")
+  final Map<String, double>? itemPrices; // New: Itemized Prices
 
   UserModel({
     required this.id,
@@ -21,12 +22,13 @@ class UserModel {
     this.area,
     this.rating,
     this.reviews,
-    this.pricePerWash,
+    this.pricePerWash, // Kept for backward compatibility or "Starting From"
     this.discountPercent,
     this.minOrderForDiscount,
     this.discountExpiry,
     this.deliveryCharges,
     this.deliveryTime,
+    this.itemPrices,
   });
 
   factory UserModel.fromMap(Map<dynamic, dynamic> data) {
@@ -44,6 +46,9 @@ class UserModel {
       discountExpiry: data['discountExpiry'],
       deliveryCharges: data['deliveryCharges'] != null ? (data['deliveryCharges'] as num).toDouble() : null,
       deliveryTime: data['deliveryTime'],
+      itemPrices: data['itemPrices'] != null 
+          ? Map<String, double>.from((data['itemPrices'] as Map).map((k, v) => MapEntry(k as String, (v as num).toDouble())))
+          : null,
     );
   }
 
@@ -62,6 +67,7 @@ class UserModel {
       'discountExpiry': discountExpiry,
       'deliveryCharges': deliveryCharges,
       'deliveryTime': deliveryTime,
+      'itemPrices': itemPrices,
     };
   }
 }
