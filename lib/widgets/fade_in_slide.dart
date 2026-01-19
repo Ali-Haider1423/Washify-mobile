@@ -4,12 +4,14 @@ class FadeInSlide extends StatefulWidget {
   final Widget child;
   final Duration duration;
   final double delay;
+  final Offset offset;
 
   const FadeInSlide({
     Key? key,
     required this.child,
     this.duration = const Duration(milliseconds: 800),
     this.delay = 0,
+    this.offset = const Offset(0, 0.1),
   }) : super(key: key);
 
   @override
@@ -30,7 +32,7 @@ class _FadeInSlideState extends State<FadeInSlide> with SingleTickerProviderStat
       CurvedAnimation(parent: _controller, curve: Interval(0.0, 1.0, curve: Curves.easeOut)),
     );
 
-    _translate = Tween<Offset>(begin: Offset(0, 0.1), end: Offset.zero).animate(
+    _translate = Tween<Offset>(begin: widget.offset, end: Offset.zero).animate(
       CurvedAnimation(parent: _controller, curve: Interval(0.0, 1.0, curve: Curves.easeOutCubic)),
     );
 

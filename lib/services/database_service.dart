@@ -128,11 +128,47 @@ class DatabaseService {
   }
 
   Future<void> updateOrderStatus(String orderId, String newStatus) async {
+    // 1. Update status
     await _db.child('orders/$orderId').update({'status': newStatus});
+
+    // 2. Fetch order to get details for message
+    DataSnapshot orderSnapshot = await _db.child('orders/$orderId').get();
+    if (orderSnapshot.exists) {
+      OrderModel order = OrderModel.fromMap(orderSnapshot.value as Map);
+      
+      // 3. Find Chat
+      // We look for the chat associated with this orderId
+      DataSnapshot chatsSnapshot = await _db.child('chats').get();
+      if (chatsSnapshot.exists) {
+        Map<dynamic, dynamic> values = chatsSnapshot.value as Map;
+        String? targetChatId;
+        
+        values.forEach((key, value) {
+          if (value['orderId'] == orderId) {
+            targetChatId = value['id'];
+          }
+        });
+
+        if (targetChatId != null) {
+          // 4. Send Automated Message
+          String messageText = "Hey ${order.studentName} your order is now in $newStatus";
+          await sendMessage(targetChatId!, order.sellerId, messageText);
+        }
+      }
+    }
   }
 
   Future<void> confirmOrderReceipt(String orderId) async {
     await _db.child('orders/$orderId').update({'isStudentConfirmed': true});
+  }
+
+  Stream<OrderModel?> getOrderStream(String orderId) {
+    return _db.child('orders/$orderId').onValue.map((event) {
+      if (event.snapshot.exists) {
+        return OrderModel.fromMap(event.snapshot.value as Map);
+      }
+      return null;
+    });
   }
 
   Future<void> submitOrderRating(String orderId, String sellerId, double rating, String review) async {

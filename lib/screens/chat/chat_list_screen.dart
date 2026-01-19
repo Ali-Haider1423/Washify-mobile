@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../../models/chat_model.dart';
 import '../../models/user_model.dart';
+import '../../models/order_model.dart';
 import '../../services/database_service.dart';
 import 'chat_screen.dart';
 import '../../widgets/gradient_header.dart';
@@ -61,49 +62,123 @@ class ChatListScreen extends StatelessWidget {
                   String otherId = chat.participants.firstWhere((p) => p != user.uid, orElse: () => '');
                   String otherName = chat.participantNames[otherId] ?? 'Unknown';
 
-                  return FadeInSlide(
-                    delay: index * 0.1,
-                    child: ModernCard(
-                      margin: EdgeInsets.only(bottom: 12),
-                      child: ListTile(
-                        contentPadding: EdgeInsets.all(16),
-                        leading: CircleAvatar(
-                          radius: 28,
-                          backgroundColor: Colors.grey[100],
-                          child: Icon(Icons.person, color: Colors.grey[400]),
-                        ),
-                        title: Text(otherName, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-                        subtitle: Row(
-                          children: [
-                            Container(
-                              padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                              decoration: BoxDecoration(color: Colors.grey[100], borderRadius: BorderRadius.circular(4)),
-                              child: Text(chat.orderId.split('-').last, style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold)),
-                            ),
-                            SizedBox(width: 8),
-                            Expanded(child: Text('Tap to view messages', maxLines: 1, overflow: TextOverflow.ellipsis)),
-                          ],
-                        ),
-                        trailing: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(chat.lastUpdated.length > 16 ? chat.lastUpdated.substring(11, 16) : '', style: TextStyle(color: Colors.grey, fontSize: 12)), // Time only
-                          ],
-                        ),
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => ChatScreen(
-                                chat: chat,
-                                currentUserId: user.uid,
-                                otherUserName: otherName,
+                  return StreamBuilder<OrderModel?>(
+                    stream: context.read<DatabaseService>().getOrderStream(chat.orderId),
+                    builder: (context, orderSnapshot) {
+                      final order = orderSnapshot.data;
+                      String status = order?.status ?? '...';
+                      
+                      return FadeInSlide(
+                        delay: index * 0.1,
+                        child: ModernCard(
+                          margin: EdgeInsets.only(bottom: 12),
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => ChatScreen(
+                                  chat: chat,
+                                  currentUserId: user.uid,
+                                  otherUserName: otherName,
+                                ),
                               ),
+                            );
+                          },
+                          child: Padding(
+                            padding: const EdgeInsets.all(16.0),
+                            child: Row(
+                              children: [
+                                CircleAvatar(
+                                  radius: 28,
+                                  backgroundColor: Colors.grey[100],
+                                  child: Icon(Icons.person, color: Colors.grey[400]),
+                                ),
+                                SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Row(
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Text(otherName, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                                          Text(
+                                            chat.lastUpdated.length > 16 ? chat.lastUpdated.substring(11, 16) : '', 
+                                            style: TextStyle(color: Colors.grey, fontSize: 12)
+                                          ),
+                                        ],
+                                      ),
+                                      SizedBox(height: 4),
+                                      Row(
+                                        children: [
+                                          Container(
+                                            padding: EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                            decoration: BoxDecoration(
+                                              color: Colors.grey[100], 
+                                              borderRadius: BorderRadius.circular(4)
+                                            ),
+                                            child: Text(
+                                              chat.orderId.split('-').last, 
+                                              style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.grey[700])
+                                            ),
+                                          ),
+                                          SizedBox(width: 8),
+                                          // Status Badge
+                                          Flexible(
+                                            child: Container(
+                                              padding: EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                              decoration: BoxDecoration(
+                                                color: (status == 'Completed' && !order!.isStudentConfirmed)
+                                                    ? Colors.purple[50]
+                                                    : (status == 'Completed') ? Colors.green[50] : 
+                                                       (status == 'In Progress') ? Colors.blue[50] : 
+                                                       (status == 'Pending') ? Colors.orange[50] : Colors.grey[50],
+                                                borderRadius: BorderRadius.circular(4),
+                                                border: Border.all(
+                                                  color: (status == 'Completed' && !order!.isStudentConfirmed)
+                                                      ? Colors.purple
+                                                      : (status == 'Completed') ? Colors.green : 
+                                                         (status == 'In Progress') ? Colors.blue : 
+                                                         (status == 'Pending') ? Colors.orange : Colors.grey,
+                                                  width: 0.5
+                                                )
+                                              ),
+                                              child: Text(
+                                                (status == 'Completed' && !order!.isStudentConfirmed)
+                                                    ? 'Confirmation Pending'
+                                                    : status,
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: TextStyle(
+                                                  fontSize: 10, 
+                                                  fontWeight: FontWeight.bold,
+                                                  color: (status == 'Completed' && !order!.isStudentConfirmed)
+                                                      ? Colors.purple
+                                                      : (status == 'Completed') ? Colors.green : 
+                                                         (status == 'In Progress') ? Colors.blue : 
+                                                         (status == 'Pending') ? Colors.orange : Colors.grey[700]
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      SizedBox(height: 4),
+                                      Text(
+                                        'Tap to view messages', 
+                                        maxLines: 1, 
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(color: Colors.grey[500], fontSize: 13)
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
                             ),
-                          );
-                        },
-                      ),
-                    ),
+                          ),
+                        ),
+                      );
+                    }
                   );
                 },
               );

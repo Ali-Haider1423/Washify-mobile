@@ -7,7 +7,6 @@ class ModernCard extends StatelessWidget {
   final Color backgroundColor;
   final VoidCallback? onTap;
   final double borderRadius;
-
   final double? width;
   final double? height;
 
