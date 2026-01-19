@@ -78,7 +78,28 @@ class _SellerDashboardScreenState extends State<SellerDashboardScreen> {
                     label: 'Completed'
                   ),
                   BottomNavigationBarItem(
-                    icon: Icon(Icons.chat_bubble_outline, shadows: [Shadow(color: Colors.black.withOpacity(0.4), blurRadius: 8, offset: Offset(0, 4))]),
+                    icon: StreamBuilder<int>(
+                      stream: context.read<DatabaseService>().getUnreadChatsCountStream(context.read<User?>()?.uid ?? ''),
+                      builder: (context, snapshot) {
+                        int count = snapshot.data ?? 0;
+                        return Stack(
+                          clipBehavior: Clip.none,
+                          children: [
+                            Icon(Icons.chat_bubble_outline, shadows: [Shadow(color: Colors.black.withOpacity(0.4), blurRadius: 8, offset: Offset(0, 4))]),
+                            if (count > 0)
+                              Positioned(
+                                right: -2,
+                                top: -2,
+                                child: Container(
+                                  padding: EdgeInsets.all(4),
+                                  decoration: BoxDecoration(color: Colors.red, shape: BoxShape.circle),
+                                  child: Text('', style: TextStyle(fontSize: 0)), 
+                                ),
+                              )
+                          ],
+                        );
+                      }
+                    ),
                     activeIcon: Icon(Icons.chat_bubble, shadows: [Shadow(color: Colors.black.withOpacity(0.4), blurRadius: 8, offset: Offset(0, 4))]),
                     label: 'Chat'
                   ),

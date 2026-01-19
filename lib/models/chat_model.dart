@@ -4,6 +4,7 @@ class ChatModel {
   final List<String> participants;
   final Map<String, String> participantNames;
   final String lastUpdated;
+  final Map<String, int> unreadCounts; // Map<UserId, Count>
 
   ChatModel({
     required this.id,
@@ -11,6 +12,7 @@ class ChatModel {
     required this.participants,
     required this.participantNames,
     required this.lastUpdated,
+    this.unreadCounts = const {},
   });
 
   Map<String, dynamic> toMap() {
@@ -20,6 +22,7 @@ class ChatModel {
       'participants': participants,
       'participantNames': participantNames,
       'lastUpdated': lastUpdated,
+      'unreadCounts': unreadCounts,
     };
   }
 
@@ -30,6 +33,7 @@ class ChatModel {
       participants: List<String>.from(map['participants']),
       participantNames: Map<String, String>.from(map['participantNames']),
       lastUpdated: map['lastUpdated'] ?? '',
+      unreadCounts: Map<String, int>.from(map['unreadCounts'] ?? {}),
     );
   }
 }

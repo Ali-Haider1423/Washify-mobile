@@ -271,7 +271,58 @@ class DatabaseService {
       timestamp: timestamp,
     );
     
+    // Get current chat to update unread counts
+    DataSnapshot chatSnapshot = await _db.child('chats/$chatId').get();
+    Map<String, int> unreadCounts = {};
+    if (chatSnapshot.exists) {
+      ChatModel chat = ChatModel.fromMap(chatSnapshot.value as Map);
+      unreadCounts = Map<String, int>.from(chat.unreadCounts);
+    }
+
+    // Increment for all OTHER participants
+    DataSnapshot participantsSnapshot = await _db.child('chats/$chatId/participants').get();
+    if (participantsSnapshot.exists) {
+       List<dynamic> parts = participantsSnapshot.value as List;
+       for (var uid in parts) {
+         if (uid != senderId) {
+           unreadCounts[uid.toString()] = (unreadCounts[uid.toString()] ?? 0) + 1;
+         }
+       }
+    }
+
     await _db.child('chats/$chatId/messages/$msgId').set(msg.toMap());
-    await _db.child('chats/$chatId').update({'lastUpdated': timestamp});
+    await _db.child('chats/$chatId').update({
+      'lastUpdated': timestamp,
+      'unreadCounts': unreadCounts
+    });
+  }
+
+  Future<void> markChatAsRead(String chatId, String userId) async {
+    DataSnapshot snapshot = await _db.child('chats/$chatId/unreadCounts').get();
+    if (snapshot.exists) {
+       Map<dynamic, dynamic> counts = snapshot.value as Map;
+       counts[userId] = 0; // Reset to 0
+       await _db.child('chats/$chatId/unreadCounts').update(counts.cast<String, Object>());
+    }
+  }
+
+  Stream<int> getUnreadChatsCountStream(String userId) {
+    return _db.child('chats').onValue.map((event) {
+      int totalUnread = 0;
+      if (event.snapshot.exists) {
+        Map<dynamic, dynamic> values = event.snapshot.value as Map;
+        values.forEach((key, value) {
+          try {
+            ChatModel chat = ChatModel.fromMap(value);
+            if (chat.participants.contains(userId)) {
+              totalUnread += (chat.unreadCounts[userId] ?? 0);
+            }
+          } catch (e) {
+            // ignore
+          }
+        });
+      }
+      return totalUnread;
+    });
   }
 }

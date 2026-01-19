@@ -32,6 +32,15 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    // Mark as read when entering
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<DatabaseService>().markChatAsRead(widget.chat.id, widget.currentUserId);
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: WashifyColors.background,

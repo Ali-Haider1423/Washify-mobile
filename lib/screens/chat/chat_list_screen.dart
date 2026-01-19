@@ -122,6 +122,13 @@ class ChatListScreen extends StatelessWidget {
                                               style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.grey[700])
                                             ),
                                           ),
+                                          Container(
+                                            height: 8, width: 8,
+                                            decoration: BoxDecoration(
+                                              color: (chat.unreadCounts[user.uid] ?? 0) > 0 ? Colors.red : Colors.transparent,
+                                              shape: BoxShape.circle,
+                                            ),
+                                          ),
                                           SizedBox(width: 8),
                                           // Status Badge
                                           Flexible(
