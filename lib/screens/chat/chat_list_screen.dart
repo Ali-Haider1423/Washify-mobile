@@ -55,7 +55,7 @@ class ChatListScreen extends StatelessWidget {
               }
 
               return ListView.builder(
-                padding: EdgeInsets.fromLTRB(20, 125, 20, 20), // 35% Overlap
+                padding: EdgeInsets.fromLTRB(20, 125, 20, 100), // 35% Overlap + Bottom Navbar Space
                 itemCount: chats.length,
                 itemBuilder: (context, index) {
                   final chat = chats[index];
@@ -101,13 +101,21 @@ class ChatListScreen extends StatelessWidget {
                                       Row(
                                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                         children: [
-                                          Text(otherName, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                                          Expanded(
+                                            child: Text(
+                                              otherName, 
+                                              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                          ),
+                                          SizedBox(width: 8),
                                           Text(
                                             chat.lastUpdated.length > 16 ? chat.lastUpdated.substring(11, 16) : '', 
                                             style: TextStyle(color: Colors.grey, fontSize: 12)
                                           ),
                                         ],
                                       ),
+
                                       SizedBox(height: 4),
                                       Row(
                                         children: [

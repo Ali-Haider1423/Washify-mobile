@@ -15,6 +15,7 @@ import '../../theme.dart';
 import '../auth/login_screen.dart';
 
 import 'seller_profile.dart';
+import 'seller_order_card.dart';
 import '../../widgets/order_details_dialog.dart';
 
 import 'dart:ui'; // Added for Glassmorphism
@@ -167,14 +168,20 @@ class SellerOrdersTab extends StatelessWidget {
               }
 
               return ListView.builder(
-                padding: EdgeInsets.fromLTRB(24, 125, 24, 24), // Approx 35% overlap
+                padding: EdgeInsets.fromLTRB(24, 125, 24, 100), // Sufficient bottom padding
                 itemCount: filteredOrders.length + (showStats ? 1 : 0), // +1 for Stats only
                 itemBuilder: (context, index) {
                   if (showStats) {
                     if (index == 0) return _buildStatsSection(allOrders);
-                    return _buildOrderCard(context, filteredOrders[index - 1]);
+                    return SellerOrderCard(
+                      key: ValueKey(filteredOrders[index - 1].id), 
+                      order: filteredOrders[index - 1]
+                    );
                   }
-                  return _buildOrderCard(context, filteredOrders[index]);
+                  return SellerOrderCard(
+                    key: ValueKey(filteredOrders[index].id), 
+                    order: filteredOrders[index]
+                  );
                 },
               );
             },
@@ -280,97 +287,5 @@ class SellerOrdersTab extends StatelessWidget {
 
 // ...
 
-// Inside _buildOrderCard
-  Widget _buildOrderCard(BuildContext context, OrderModel order) {
-    return FadeInSlide(
-      delay: 0.1,
-      child: ModernCard(
-        onTap: () => showDialog(
-          context: context,
-          builder: (_) => OrderDetailsDialog(order: order, isSeller: true),
-        ),
-        margin: EdgeInsets.only(bottom: 24),
-        padding: EdgeInsets.all(20),
-        child: Column(
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('Order #${order.id.split('-').last}', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-                      SizedBox(height: 4),
-                      Text('${_getItemSummary(order.items)} • ${order.date.substring(0, 10)}', style: TextStyle(color: Colors.grey, fontSize: 12)),
-                    ],
-                  ),
-                ),
-                SizedBox(width: 8),
-                  Container(
-                    padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: (order.status == 'Completed' && !order.isStudentConfirmed) 
-                          ? Colors.purple.withOpacity(0.1) 
-                          : _getStatusColor(order.status).withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Text(
-                      (order.status == 'Completed' && !order.isStudentConfirmed)
-                          ? 'Waiting Confirmation'
-                          : order.status,
-                      style: TextStyle(
-                        color: (order.status == 'Completed' && !order.isStudentConfirmed)
-                          ? Colors.purple
-                          : _getStatusColor(order.status), 
-                        fontWeight: FontWeight.bold, 
-                        fontSize: 12
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-            Padding(padding: EdgeInsets.symmetric(vertical: 16), child: Divider(height: 1)),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                 Expanded(
-                   child: Row(
-                     children: [
-                       CircleAvatar(radius: 12, backgroundColor: Colors.grey[200], child: Icon(Icons.person, size: 14, color: Colors.grey)),
-                       SizedBox(width: 8),
-                       Expanded(
-                         child: Text(
-                           order.studentName, 
-                           style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
-                           overflow: TextOverflow.ellipsis,
-                         ),
-                       ),
-                     ],
-                   ),
-                 ),
-                 SizedBox(width: 8),
-                 Text('Rs. ${order.amount.toStringAsFixed(0)}', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: WashifyColors.primary)),
-              ],
-            ),
-            if (order.status != 'Completed') ...[
-              SizedBox(height: 16),
-              FractionallySizedBox(
-                widthFactor: 0.8,
-                child: ModernButton(
-                  text: order.status == 'Pending' ? 'Accept Order' : 'Mark Completed',
-                  color: order.status == 'Pending' ? Colors.orange : Color(0xFF00C853),
-                  padding: EdgeInsets.symmetric(vertical: 12),
-                  onPressed: () {
-                     String newStatus = order.status == 'Pending' ? 'In Progress' : 'Completed';
-                     context.read<DatabaseService>().updateOrderStatus(order.id, newStatus);
-                  },
-                ),
-              )
-            ]
-          ],
-        ),
-      ),
-    );
   }
-}
+

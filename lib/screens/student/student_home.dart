@@ -223,7 +223,7 @@ class _SellerListTabState extends State<SellerListTab> {
                     : _filteredSellers.isEmpty
                         ? Center(child: Padding(padding: EdgeInsets.only(top: 50), child: Text('No sellers found.')))
                         : ListView.builder(
-                            padding: EdgeInsets.fromLTRB(20, _isSearchVisible ? 20 : 155, 20, 20), // Starts below text (155)
+                            padding: EdgeInsets.fromLTRB(20, _isSearchVisible ? 20 : 155, 20, 100), // Sufficient bottom padding
                             itemCount: _filteredSellers.length,
                             itemBuilder: (context, index) {
                               return _buildSellerCard(context, _filteredSellers[index]);

@@ -67,7 +67,7 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
               }
 
               return ListView.builder(
-                padding: EdgeInsets.fromLTRB(20, 125, 20, 20), // 35% Overlap
+                padding: EdgeInsets.fromLTRB(20, 125, 20, 100), // 35% Overlap + Bottom Navbar Space
                 itemCount: filteredOrders.length,
                 itemBuilder: (context, index) {
                   final order = filteredOrders[index];
@@ -314,12 +314,15 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: List.generate(5, (index) {
-                        return IconButton(
-                          onPressed: () => setState(() => _rating = index + 1.0),
-                          icon: Icon(
-                            index < _rating ? Icons.star : Icons.star_border,
-                            color: Colors.amber,
-                            size: 40,
+                        return GestureDetector(
+                          onTap: () => setState(() => _rating = index + 1.0),
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 4),
+                            child: Icon(
+                              index < _rating ? Icons.star : Icons.star_border,
+                              color: Colors.amber,
+                              size: 40,
+                            ),
                           ),
                         );
                       }),
